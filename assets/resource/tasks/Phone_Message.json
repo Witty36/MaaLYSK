@@ -205,8 +205,8 @@
 				"读黎深信息": {
 					"expected": ["{Zayne_nickname}"]
 				},
-				"读沈星回电话": {
-					"expected": ["{Xavier_nickname}"]
+				"读黎深电话": {
+					"expected": ["{Zayne_nickname}"]
 				}
 			}
 		},
@@ -225,8 +225,8 @@
 				"读祁煜信息": {
 					"expected": ["{Rafayel_nickname}"]
 				},
-				"读沈星回电话": {
-					"expected": ["{Xavier_nickname}"]
+				"读祁煜电话": {
+					"expected": ["{Rafayel_nickname}"]
 				}
 			}
 		},
@@ -245,8 +245,8 @@
 				"读秦彻信息": {
 					"expected": ["{Sylus_nickname}"]
 				},
-				"读沈星回电话": {
-					"expected": ["{Xavier_nickname}"]
+				"读秦彻电话": {
+					"expected": ["{Sylus_nickname}"]
 				}
 			}
 		},
@@ -265,8 +265,8 @@
 				"读夏以昼信息": {
 					"expected": ["{Caleb_nickname}"]
 				},
-				"读沈星回电话": {
-					"expected": ["{Xavier_nickname}"]
+				"读夏以昼电话": {
+					"expected": ["{Caleb_nickname}"]
 				}
 			}
 		}
