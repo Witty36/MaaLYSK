@@ -26,16 +26,34 @@
 	},
 	"委派_进入OTTO": {
 		"recognition": {
-			"type": "TemplateMatch",
+			"type": "Or",
 			"param": {
-				"template": ["garden/otto本体.png"],
-				"roi": [1158, 30, 79, 62]
+				"any_of": [
+					{
+						"recognition": {
+							"type": "TemplateMatch",
+							"param": {
+								"template": ["garden/otto本体.png"],
+								"roi": [1158, 30, 79, 62]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["\\d+/\\d+"],
+								"roi": [1135, 90, 120, 32]
+							}
+						}
+					}
+				]
 			}
 		},
 		"action": {
 			"type": "Click",
 			"param": {
-				"target": true
+				"target": [1165, 35, 60, 45]
 			}
 		},
 		"next": ["委托_委托状态确认"]
@@ -318,6 +336,6 @@
 				"target": [640, 644, 10, 4]
 			}
 		},
-		"next": ["stop"]
+		"next": ["家园_退出家园"]
 	}
 }
