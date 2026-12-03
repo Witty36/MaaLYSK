@@ -39,7 +39,7 @@
 			"type": "TemplateMatch",
 			"param": {
 				"template": ["event/daily_get/星影守望限时任务入口.png"],
-				"roi": [469,883,238,234]
+				"roi": [469, 883, 238, 234]
 			}
 		},
 		"action": {
