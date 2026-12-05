@@ -10,6 +10,8 @@ on:
       - ".github/workflows/install.yml"
       - "assets/**"
       - "**.py"
+      - "requirements.txt"
+      - "tools/requirements.txt"
   pull_request:
     branches:
       - "**"
@@ -17,6 +19,8 @@ on:
       - ".github/workflows/install.yml"
       - "assets/**"
       - "**.py"
+      - "requirements.txt"
+      - "tools/requirements.txt"
   workflow_dispatch:
 
 permissions:
@@ -261,6 +265,11 @@ jobs:
             tar -czf "$archive" -C install .
           fi
           echo "path=$archive" >> "$GITHUB_OUTPUT"
+
+      - name: Verify desktop archive contents
+        env:
+          ARCHIVE: ${{ steps.desktop_package.outputs.path }}
+        run: python tools/ci/verify_desktop_package.py "$ARCHIVE" "${{ matrix.os }}" "${{ matrix.arch }}"
 
       - uses: actions/upload-artifact@v4
         with:
