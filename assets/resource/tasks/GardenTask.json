@@ -4,8 +4,8 @@
 			"name": "🪴家园日常",
 			"entry": "进入家园",
 			"default_check": false,
-			"option": ["选择收获成什么作物", "是否需要补种"],
-			"description": "批量收成花卉（调料）/批量照料/批量种植，请确认有足够的种子后再开启种植选项，完成后会停在家园界面，目前测试中。"
+			"option": ["选择收获成什么作物", "是否需要补种", "是否给作物演奏"],
+			"description": "批量收成花卉（调料）/批量照料/批量种植，请确认有足够的种子后再开启种植选项，完成后会退出家园，目前测试中。<br><span style=\"color:red\">暂时只适配园艺等级 10 级及以上</span>"
 		},
 		{
 			"name": "🌾花朵交育",
@@ -25,10 +25,85 @@
 			"name": "🌳家园周常",
 			"entry": "进入家园周常",
 			"default_check": false,
+			"option": ["购买培育帮帮券", "购买演奏帮帮券"],
 			"description": "家园周常,目前加上日常一起能干60活跃，<br><span style=\"color:red\">可能会有问题，自行尝试能不能使用</span>"
 		}
 	],
 	"option": {
+		"购买培育帮帮券": {
+			"type": "switch",
+			"default_case": "No",
+			"description": "在商店把每周免费的培育帮帮券买满（5张）",
+			"cases": [
+				{
+					"name": "Yes",
+					"pipeline_override": {
+						"周常_买培育帮帮券": {
+							"enabled": true
+						}
+					}
+				},
+				{
+					"name": "No",
+					"pipeline_override": {
+						"周常_买培育帮帮券": {
+							"enabled": false
+						}
+					}
+				}
+			]
+		},
+		"购买演奏帮帮券": {
+			"type": "switch",
+			"default_case": "No",
+			"description": "在商店把每周免费的演奏帮帮券买满（5张）",
+			"cases": [
+				{
+					"name": "Yes",
+					"pipeline_override": {
+						"周常_买演奏帮帮券": {
+							"enabled": true
+						}
+					}
+				},
+				{
+					"name": "No",
+					"pipeline_override": {
+						"周常_买演奏帮帮券": {
+							"enabled": false
+						}
+					}
+				}
+			]
+		},
+		"是否给作物演奏": {
+			"type": "switch",
+			"description": "补种/收获完成后，给花园里每株作物演奏到茁壮度次数用完<br><span style=\"color:red\">园艺等级 5 级解锁跳过演奏，10 级起演奏不消耗家园精力，推荐 10 级以上再开启</span>",
+			"cases": [
+				{
+					"name": "Yes",
+					"pipeline_override": {
+						"家园_演奏开关": {
+							"enabled": true
+						},
+						"家园_结束退出": {
+							"enabled": false
+						}
+					}
+				},
+				{
+					"name": "No",
+					"pipeline_override": {
+						"家园_演奏开关": {
+							"enabled": false
+						},
+						"家园_结束退出": {
+							"enabled": true
+						}
+					}
+				}
+			]
+		},
 		"是否需要补种": {
 			"type": "switch",
 			"cases": [
@@ -36,7 +111,7 @@
 					"name": "Yes",
 					"pipeline_override": {
 						"家园_补充种植准备": {
-							"enable": true
+							"enabled": true
 						}
 					},
 					"option": ["补种种子选择"]
@@ -45,7 +120,7 @@
 					"name": "No",
 					"pipeline_override": {
 						"家园_补充种植准备": {
-							"enable": false
+							"enabled": false
 						}
 					}
 				}
@@ -77,7 +152,7 @@
 		"选择要交育的花朵": {
 			"type": "select",
 			"label": "选择指定花朵",
-			"description": "支持全部18种花朵选择，但目前还在测试阶段，可能会有问题，完成后会停在家园界面。",
+			"description": "支持全部18种花朵选择，但目前还在测试阶段，可能会有问题。",
 			"cases": [
 				{
 					"name": "百合",
@@ -233,7 +308,7 @@
 					"name": "收获成花卉",
 					"pipeline_override": {
 						"家园_批量收获准备": {
-							"next": ["家园_收获成花卉"]
+							"next": ["家园_收获成花卉", "家园_批量收获准备"]
 						}
 					}
 				},
@@ -241,7 +316,7 @@
 					"name": "收获成调料",
 					"pipeline_override": {
 						"家园_批量收获准备": {
-							"next": ["家园_收获成调料"]
+							"next": ["家园_收获成调料", "家园_批量收获准备"]
 						}
 					}
 				}
@@ -288,6 +363,34 @@
 					"pipeline_override": {
 						"委托_委托界面确认": {
 							"next": ["委托_20小时_选择流程"]
+						}
+					}
+				},
+				{
+					"name": "按当前精力选最长",
+					"description": "从20小时开始往下试，选当前精力够派遣的最长时间",
+					"pipeline_override": {
+						"委托_委托界面确认": {
+							"next": ["委托_20小时_选择流程"]
+						},
+						"委托_20小时_选择流程": {
+							"post_delay": 1000,
+							"next": ["委托_当前体力是否足够委托_确认界面", "委托_16小时_选择流程"]
+						},
+						"委托_16小时_选择流程": {
+							"post_delay": 1000,
+							"next": ["委托_当前体力是否足够委托_确认界面", "委托_8小时_选择流程"]
+						},
+						"委托_8小时_选择流程": {
+							"post_delay": 1000,
+							"next": ["委托_当前体力是否足够委托_确认界面", "委托_4小时_选择流程"]
+						},
+						"委托_4小时_选择流程": {
+							"post_delay": 1000,
+							"next": ["委托_当前体力是否足够委托_确认界面", "委托_2小时_选择流程"]
+						},
+						"委托_2小时_选择流程": {
+							"post_delay": 1000
 						}
 					}
 				}

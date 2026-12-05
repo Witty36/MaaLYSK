@@ -26,15 +26,35 @@
 	},
 	"家园_点击OTTO记录": {
 		"recognition": {
-			"type": "TemplateMatch",
+			"type": "Or",
 			"param": {
-				"template": ["garden/otto记录.png"],
-				"roi": [1090, 43, 45, 48]
+				"any_of": [
+					{
+						"recognition": {
+							"type": "TemplateMatch",
+							"param": {
+								"template": ["garden/otto记录.png"],
+								"roi": [1090, 43, 45, 48]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["\\d+/\\d+"],
+								"roi": [1135, 90, 120, 32]
+							}
+						}
+					}
+				]
 			}
 		},
 		"action": {
 			"type": "Click",
-			"param": {}
+			"param": {
+				"target": [1095, 50, 35, 38]
+			}
 		},
 		"next": ["家园_点击OTTO记录_确认界面"]
 	},
@@ -60,13 +80,14 @@
 			"type": "Click",
 			"param": {}
 		},
-		"timeout": 3000,
+		"timeout": 8000,
 		"on_error": [
+			"家园_走近花坛",
 			"[JumpBack]导航回花园页面（花园）",
 			"[JumpBack]点击家园",
 			"[JumpBack]导航回主页面"
 		],
-		"next": ["家园_点击花卉照料去看看_确认界面"]
+		"next": ["家园_点击花卉照料去看看_确认界面", "家园_点击任意花朵"]
 	},
 	"家园_点击花卉照料去看看_确认界面": {
 		"recognition": {
@@ -77,6 +98,68 @@
 			}
 		},
 		"next": ["家园_日常照料花朵"]
+	},
+	"家园_点击任意花朵": {
+		"doc": "没有花需要照料时，点开任意一朵花，进入批量收获/补种流程",
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["garden/花朵气泡.png", "garden/花坛气泡.png"],
+				"roi": [98, 303, 1241, 407],
+				"threshold": 0.8
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"next": ["家园_日常照料花朵_确认界面"]
+	},
+	"家园_走近花坛": {
+		"doc": "去看看后人物离花坛太远、看不到花朵时，用摇杆往左下走近花坛，靠近后会自动打开花园界面",
+		"recognition": {
+			"type": "DirectHit"
+		},
+		"action": {
+			"type": "Swipe",
+			"param": {
+				"begin": [218, 546],
+				"end": [160, 608],
+				"duration": 1500,
+				"end_hold": 300
+			}
+		},
+		"post_delay": 1500,
+		"max_hit": 1,
+		"next": ["家园_花园界面确认", "家园_点击任意花朵"],
+		"on_error": [
+			"[JumpBack]导航回花园页面（花园）",
+			"[JumpBack]点击家园",
+			"[JumpBack]导航回主页面"
+		]
+	},
+	"家园_花园界面确认": {
+		"doc": "等花园界面底部的批量按钮出来，再判断照料/收获/补种",
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": "批量收获",
+				"roi": [940, 645, 130, 45]
+			}
+		},
+		"timeout": 5000,
+		"next": [
+			"家园_批量照料准备",
+			"家园_批量收获准备",
+			"家园_补充种植准备",
+			"家园_准备进入批量种植流程",
+			"家园_演奏开关", "家园_结束退出"
+		],
+		"on_error": [
+			"[JumpBack]导航回花园页面（花园）",
+			"[JumpBack]点击家园",
+			"[JumpBack]导航回主页面"
+		]
 	},
 	"家园_日常照料花朵": {
 		"recognition": {
@@ -90,14 +173,15 @@
 			"type": "Click",
 			"param": {}
 		},
-		"next": ["家园_日常照料花朵_确认界面"]
+		"post_delay": 1500,
+		"next": ["家园_日常照料花朵_确认界面", "家园_补充种植准备"]
 	},
 	"家园_日常照料花朵_确认界面": {
 		"recognition": {
 			"type": "OCR",
 			"param": {
 				"expected": "铲除",
-				"roi": [991, 528, 40, 25]
+				"roi": [900, 520, 150, 45]
 			}
 		},
 		"next": ["家园_批量照料准备"],
@@ -105,6 +189,7 @@
 			"家园_批量收获准备",
 			"家园_补充种植准备",
 			"家园_准备进入批量种植流程",
+			"家园_演奏开关", "家园_结束退出",
 			"[JumpBack]导航回花园页面（花园）"
 		],
 		"timeout": 5000
@@ -138,7 +223,14 @@
 				"target": [811, 655, 81, 26]
 			}
 		},
-		"next": ["[JumpBack]家园_跳过照料动画"]
+		"next": ["[JumpBack]家园_跳过照料动画"],
+		"on_error": [
+			"家园_批量收获准备",
+			"家园_补充种植准备",
+			"家园_准备进入批量种植流程",
+			"家园_演奏开关", "家园_结束退出",
+			"[JumpBack]导航回花园页面（花园）"
+		]
 	},
 	"家园_批量收获准备": {
 		"recognition": {
@@ -155,9 +247,10 @@
 				"target": [947, 657, 85, 24]
 			}
 		},
-		"next": ["家园_收获成花卉", "家园_收获成调料"],
+		"next": ["家园_收获成花卉", "家园_收获成调料", "家园_批量收获准备"],
 		"on_error": ["家园_补充种植准备", "[JumpBack]导航回花园页面（花园）"],
-		"timeout": 5000
+		"timeout": 5000,
+		"max_hit": 3
 	},
 	"家园_收获成花卉": {
 		"recognition": {
@@ -171,7 +264,12 @@
 			"type": "Click",
 			"param": {}
 		},
-		"next": ["家园_补充种植准备", "[JumpBack]家园_跳过收获动画"],
+		"post_delay": 2000,
+		"next": [
+			"[JumpBack]家园_跳过照料动画",
+			"家园_补充种植准备",
+			"家园_点击任意花朵"
+		],
 		"on_error": ["[JumpBack]导航回花园页面（花园）"],
 		"timeout": 5000
 	},
@@ -187,7 +285,12 @@
 			"type": "Click",
 			"param": {}
 		},
-		"next": ["家园_补充种植准备", "[JumpBack]家园_跳过收获动画"],
+		"post_delay": 2000,
+		"next": [
+			"[JumpBack]家园_跳过照料动画",
+			"家园_补充种植准备",
+			"家园_点击任意花朵"
+		],
 		"on_error": ["[JumpBack]导航回花园页面（花园）"],
 		"timeout": 5000
 	},
@@ -234,7 +337,9 @@
 				"target": true
 			}
 		},
-		"next": ["花艺_选择流程1", "调料_选择流程1"]
+		"next": ["花艺_选择流程1", "调料_选择流程1"],
+		"timeout": 5000,
+		"on_error": ["家园_演奏开关", "家园_结束退出"]
 	},
 	"花艺_选择流程1": {
 		"recognition": {
@@ -416,7 +521,8 @@
 			"param": {
 				"template": ["garden/可种植.png"],
 				"roi": [1042, 617, 200, 67],
-				"threshold": 0.85
+				"threshold": 0.85,
+				"green_mask": true
 			}
 		},
 		"action": {
@@ -468,7 +574,7 @@
 				"target": true
 			}
 		},
-		"next": ["[JumpBack]家园_跳过收获动画"]
+		"next": ["[JumpBack]家园_跳过照料动画", "家园_演奏开关", "家园_结束退出"]
 	},
 	"调料_选择流程1": {
 		"recognition": {
@@ -519,7 +625,8 @@
 		},
 		"timeout": 5000,
 		"next": ["调料_点击花坛"],
-		"on_error": ["调料_全部完成"]
+		"on_error": ["调料_全部完成"],
+		"max_hit": 3
 	},
 	"调料_点击花坛": {
 		"recognition": {
@@ -641,7 +748,7 @@
 			}
 		},
 		"timeout": 5000,
-		"next": ["调料_检查当前状态"]
+		"next": ["调料_主循环", "调料_检查当前状态"]
 	},
 	"调料_检查当前状态": {
 		"recognition": {
@@ -649,7 +756,8 @@
 			"param": {
 				"template": ["garden/可种植.png"],
 				"roi": [1042, 617, 200, 67],
-				"threshold": 0.85
+				"threshold": 0.85,
+				"green_mask": true
 			}
 		},
 		"action": {
@@ -673,6 +781,6 @@
 				"target": true
 			}
 		},
-		"next": ["[JumpBack]家园_跳过收获动画"]
+		"next": ["[JumpBack]家园_跳过照料动画", "家园_演奏开关", "家园_结束退出"]
 	}
 }
