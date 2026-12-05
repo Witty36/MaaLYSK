@@ -17,7 +17,11 @@ def verify_package(root: Path, platform: str, arch: str) -> None:
     runtime_arch = {"aarch64": "arm64", "x86_64": "x64"}[arch]
     native = Path("runtimes") / f"{runtime_os}-{runtime_arch}" / "native"
     suffix = ".exe" if platform == "win" else ""
-    executables = [Path(f"MaaLYSK{suffix}"), native / f"MaaPiCli{suffix}"]
+    executables = [Path(f"MaaLYSK{suffix}")]
+    # MaaPiCli is distributed separately and is optional in MFAA packages.
+    cli = native / f"MaaPiCli{suffix}"
+    if (root / cli).exists() or (root / cli).is_symlink():
+        executables.append(cli)
     if interpreter:
         executables.append(Path(interpreter))
 
