@@ -305,6 +305,36 @@ jobs:
           fi
           ./python/bin/python3 --version
 
+      - name: Load the packaged macOS Agent
+        working-directory: unpacked
+        shell: bash
+        timeout-minutes: 15
+        run: |
+          ./python/bin/python3 - <<'PY'
+          import json
+          import runpy
+          import sys
+          from pathlib import Path
+
+          agent = json.loads(Path("interface.json").read_text(encoding="utf-8"))["agent"]
+          if not Path(agent["child_exec"]).samefile(sys.executable):
+              raise SystemExit(f"Unexpected Agent interpreter: {agent['child_exec']}")
+          if agent["child_args"] != ["-u", "./agent/main.py"]:
+              raise SystemExit(f"Unexpected Agent arguments: {agent['child_args']}")
+
+          entry = runpy.run_path(agent["child_args"][1])
+          if not entry["deploy"]():
+              raise SystemExit("Packaged Agent dependency setup failed")
+
+          import custom
+          from maa.toolkit import Toolkit
+          from maa.library import Library
+
+          custom.register_all()
+          Toolkit.init_option("./")
+          print(f"Packaged Agent loaded with MaaFramework {Library.version()}")
+          PY
+
   changelog:
     name: Generate changelog
     needs: meta
