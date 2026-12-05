@@ -364,7 +364,6 @@ jobs:
             assets/MaaLYSK-*/*.zip
             assets/MaaLYSK-*/*.tar.gz
             assets/MaaLYSK-*/*.apk
-            assets/MaaLYSK-*/*.apk.sha256
           fail_on_unmatched_files: true
           tag_name: ${{ needs.meta.outputs.tag }}
           body: |
