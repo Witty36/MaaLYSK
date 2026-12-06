@@ -22,7 +22,75 @@
 				"roi": [1174, 609, 81, 97]
 			}
 		},
-		"next": ["周常_给他换装一次"]
+		"next": ["周常_换装_点击OTTO"]
+	},
+	"周常_换装_点击OTTO": {
+		"doc": "从OTTO菜单的衣帽间进换装，比点头像开心情面板更稳",
+		"recognition": {
+			"type": "Or",
+			"param": {
+				"any_of": [
+					{
+						"recognition": {
+							"type": "TemplateMatch",
+							"param": {
+								"template": ["garden/otto本体.png"],
+								"roi": [1140, 20, 110, 80]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["\\d+/\\d+"],
+								"roi": [1135, 90, 120, 32]
+							}
+						}
+					}
+				]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [1165, 35, 60, 45]
+			}
+		},
+		"next": ["周常_换装_进入衣帽间"]
+	},
+	"周常_换装_进入衣帽间": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["衣帽间"],
+				"roi": [1070, 485, 110, 50]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": true
+			}
+		},
+		"next": ["周常_给他换装一次_开始换装", "周常_换装_切换给他换装"]
+	},
+	"周常_换装_切换给他换装": {
+		"doc": "衣帽间默认是给我换装，点左上角切到给他换装",
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["给我换装"],
+				"roi": [185, 55, 110, 30]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [220, 12, 50, 45]
+			}
+		},
+		"next": ["周常_给他换装一次_开始换装"]
 	},
 	"周常_给他换装一次": {
 		"recognition": {
@@ -96,6 +164,7 @@
 				"target": true
 			}
 		},
+		"post_delay": 3000,
 		"next": ["返回家园主界面1"]
 	},
 	"返回家园主界面1": {
@@ -111,7 +180,25 @@
 				"target": [63, 20, 22, 33]
 			}
 		},
-		"next": ["确认当前界面"]
+		"next": ["周常_在家园中拍照一次", "周常_换装_关闭OTTO菜单"]
+	},
+	"周常_换装_关闭OTTO菜单": {
+		"doc": "从衣帽间返回后停在OTTO菜单，点空白处关掉",
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["衣帽间"],
+				"roi": [1070, 485, 110, 50]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [620, 330, 60, 60]
+			}
+		},
+		"post_delay": 1000,
+		"next": ["周常_在家园中拍照一次"]
 	},
 	"确认当前界面": {
 		"recognition": {
@@ -176,7 +263,7 @@
 			}
 		},
 		"timeout": 3000,
-		"post_delay": 2000,
+		"post_delay": 4000,
 		"next": ["返回家园主界面2"]
 	},
 	"返回家园主界面2": {
@@ -192,20 +279,57 @@
 				"target": [63, 20, 22, 33]
 			}
 		},
-		"next": ["周常_进入商城购买商城周常礼包"]
+		"next": ["周常_进入商城购买商城周常礼包", "周常_拍照_再次返回"]
 	},
-	"周常_进入商城购买商城周常礼包": {
+	"周常_拍照_再次返回": {
+		"doc": "按完快门后第一次返回只关掉照片预览，还停在拍照界面，再点一次返回",
 		"recognition": {
-			"type": "TemplateMatch",
+			"type": "OCR",
 			"param": {
-				"template": ["garden/otto本体.png"],
-				"roi": [1149, 30, 79, 62]
+				"expected": ["相册"],
+				"roi": [1191, 25, 54, 62]
 			}
 		},
 		"action": {
 			"type": "Click",
 			"param": {
-				"target": true
+				"target": [63, 20, 22, 33]
+			}
+		},
+		"post_delay": 1500,
+		"max_hit": 3,
+		"next": ["周常_进入商城购买商城周常礼包", "周常_拍照_再次返回"]
+	},
+	"周常_进入商城购买商城周常礼包": {
+		"recognition": {
+			"type": "Or",
+			"param": {
+				"any_of": [
+					{
+						"recognition": {
+							"type": "TemplateMatch",
+							"param": {
+								"template": ["garden/otto本体.png"],
+								"roi": [1140, 20, 110, 80]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["\\d+/\\d+"],
+								"roi": [1135, 90, 120, 32]
+							}
+						}
+					}
+				]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [1165, 35, 60, 45]
 			}
 		},
 		"next": ["周常_进入商店"]
@@ -224,7 +348,19 @@
 				"target": true
 			}
 		},
-		"next": ["周常_商店界面确认"]
+		"next": ["周常_商店界面确认", "周常_礼包已买_商店确认"]
+	},
+	"周常_礼包已买_商店确认": {
+		"doc": "每周家园礼包买过后会从货架上消失，认不到礼包时用杂货小铺确认已进商店，直接去买帮帮券/离开",
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["杂货小铺"],
+				"roi": [50, 105, 160, 45]
+			}
+		},
+		"pre_delay": 1500,
+		"next": ["周常_商店界面确认", "周常_买培育帮帮券", "周常_买演奏帮帮券", "周常_买完离开商店"]
 	},
 	"周常_商店界面确认": {
 		"recognition": {
@@ -274,7 +410,7 @@
 		},
 		"pre_delay": 2000,
 		"next": ["周常_购买周常礼包_完成购买"],
-		"on_error": ["离开商店"]
+		"on_error": ["周常_买培育帮帮券", "周常_买演奏帮帮券", "周常_买完离开商店"]
 	},
 	"离开商店": {
 		"recognition": {
@@ -289,7 +425,7 @@
 				"target": [63, 20, 22, 33]
 			}
 		},
-		"next": []
+		"next": ["家园_退出家园"]
 	},
 	"周常_周常礼包售罄": {
 		"recognition": {
@@ -304,7 +440,7 @@
 			"param": {}
 		},
 		"focus": "每周礼包售罄",
-		"next": ["离开商店"]
+		"next": ["周常_买培育帮帮券", "周常_买演奏帮帮券", "周常_买完离开商店"]
 	},
 	"周常_购买周常礼包_完成购买": {
 		"recognition": {
@@ -321,6 +457,177 @@
 			}
 		},
 		"pre_delay": 2000,
+		"next": ["周常_买培育帮帮券", "周常_买演奏帮帮券", "周常_买完离开商店"]
+	},
+	"周常_买培育帮帮券": {
+		"doc": "选项开启时，把每周免费的培育帮帮券买满",
+		"enabled": false,
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["培育帮帮券"],
+				"roi": [232, 120, 1011, 502]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": true,
+				"target_offset": [37, 82, -21, 6]
+			}
+		},
+		"max_hit": 1,
+		"post_delay": 1000,
+		"next": ["周常_帮帮券_加到最大"],
+		"on_error": ["周常_买演奏帮帮券", "周常_买完离开商店"]
+	},
+	"周常_买演奏帮帮券": {
+		"doc": "选项开启时，把每周免费的演奏帮帮券买满",
+		"enabled": false,
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["演奏帮帮券"],
+				"roi": [232, 120, 1011, 502]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": true,
+				"target_offset": [37, 82, -21, 6]
+			}
+		},
+		"max_hit": 1,
+		"post_delay": 1000,
+		"next": ["周常_帮帮券_加到最大"],
+		"on_error": ["周常_买完离开商店"]
+	},
+	"周常_帮帮券_加到最大": {
+		"doc": "购买弹窗里点+把数量加到最大",
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["购买数量"],
+				"roi": [560, 395, 170, 40]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [795, 439, 20, 20]
+			}
+		},
+		"pre_delay": 800,
+		"repeat": 6,
+		"timeout": 5000,
+		"next": ["周常_帮帮券_确认购买", "周常_帮帮券_再加一"],
+		"on_error": ["周常_买演奏帮帮券", "周常_买完离开商店"]
+	},
+	"周常_帮帮券_再加一": {
+		"doc": "加号有时没点上，数量还没到最大时再点一次加号",
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["购买数量"],
+				"roi": [560, 395, 170, 40]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [795, 439, 20, 20]
+			}
+		},
+		"max_hit": 6,
+		"post_delay": 500,
+		"next": ["周常_帮帮券_确认购买", "周常_帮帮券_再加一"]
+	},
+	"周常_帮帮券_确认购买": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["5/5", "4/4", "3/3", "2/2", "1/1"],
+				"roi": [560, 395, 170, 40]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [600, 505, 85, 28]
+			}
+		},
+		"timeout": 5000,
+		"next": ["周常_帮帮券_获得奖励"]
+	},
+	"周常_帮帮券_获得奖励": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["获得奖励"],
+				"roi": [556, 117, 169, 39]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": true
+			}
+		},
+		"pre_delay": 1000,
+		"post_delay": 1000,
+		"next": ["周常_买培育帮帮券", "周常_买演奏帮帮券", "周常_买完离开商店"]
+	},
+	"周常_买完离开商店": {
+		"doc": "买完礼包还在商店里，先返回，再去点任务领奖励",
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [63, 20, 22, 33]
+			}
+		},
+		"post_delay": 2000,
+		"next": ["周常_领取周常奖励准备", "周常_买完关闭OTTO菜单", "周常_买完再次离开商店"]
+	},
+	"周常_买完再次离开商店": {
+		"doc": "返回只关掉了购买弹窗、还停在商店时，再点一次返回",
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["杂货小铺"],
+				"roi": [50, 105, 160, 45]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [63, 20, 22, 33]
+			}
+		},
+		"max_hit": 3,
+		"post_delay": 2000,
+		"next": ["周常_领取周常奖励准备", "周常_买完关闭OTTO菜单", "周常_买完再次离开商店"]
+	},
+	"周常_买完关闭OTTO菜单": {
+		"doc": "离开商店后停在OTTO菜单，点空白处关掉",
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["衣帽间"],
+				"roi": [1070, 485, 110, 50]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [620, 330, 60, 60]
+			}
+		},
+		"post_delay": 1000,
 		"next": ["周常_领取周常奖励准备"]
 	},
 	"周常_领取周常奖励准备": {
@@ -340,7 +647,7 @@
 		"timeout": 3000,
 		"pre_delay": 2000,
 		"next": ["周常_领取周常奖励"],
-		"on_error": ["[JumpBack]返回上一级页面"],
+		"on_error": ["离开商店"],
 		"focus": "没有可领取奖励"
 	},
 	"周常_领取周常奖励": {
@@ -358,7 +665,26 @@
 			}
 		},
 		"pre_delay": 2000,
-		"next": ["周常_二次确认领取周常奖励", "[JumpBack]返回上一级页面"]
+		"post_delay": 2000,
+		"next": ["周常_二次确认领取周常奖励", "周常_领取奖励_关闭弹窗", "[JumpBack]返回上一级页面"]
+	},
+	"周常_领取奖励_关闭弹窗": {
+		"doc": "一键领取后弹出获得奖励，点掉后返回，任务结束",
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["获得奖励"],
+				"roi": [556, 117, 169, 39]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": true
+			}
+		},
+		"post_delay": 1500,
+		"next": ["离开商店"]
 	},
 	"周常_二次确认领取周常奖励": {
 		"recognition": {
