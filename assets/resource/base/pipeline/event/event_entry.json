@@ -19,6 +19,6 @@
 			"type": "DoNothing",
 			"param": {}
 		},
-		"next": ["进入故障梦域"]
+		"next": ["进入星影守望"]
 	}
 }
