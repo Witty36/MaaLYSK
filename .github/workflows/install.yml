@@ -10,6 +10,8 @@ on:
       - ".github/workflows/install.yml"
       - "assets/**"
       - "**.py"
+      - "requirements.txt"
+      - "tools/requirements.txt"
   pull_request:
     branches:
       - "**"
@@ -17,6 +19,8 @@ on:
       - ".github/workflows/install.yml"
       - "assets/**"
       - "**.py"
+      - "requirements.txt"
+      - "tools/requirements.txt"
   workflow_dispatch:
 
 permissions:
@@ -236,10 +240,109 @@ jobs:
       #  run: |
       #    cp logo.ico install/Assets/logo.ico
 
+      - name: Package desktop artifact
+        id: desktop_package
+        shell: bash
+        env:
+          PACKAGE_NAME: MaaLYSK-${{ matrix.os }}-${{ matrix.arch }}-${{ needs.meta.outputs.tag }}
+          PLATFORM: ${{ matrix.os }}
+        run: |
+          mkdir -p dist
+          if [[ "$PLATFORM" == win ]]; then
+            archive="dist/$PACKAGE_NAME.zip"
+            (cd install && zip -qr "../$archive" .)
+          else
+            # Keep the permission fixes from #91 before writing the final archive.
+            chmod +x install/MaaLYSK
+            if [[ -d install/python/bin ]]; then
+              find install/python/bin -mindepth 1 -maxdepth 1 ! -type d -exec chmod +x {} +
+            fi
+            if [[ -d install/runtimes ]]; then
+              find install/runtimes -type f -name MaaPiCli -exec chmod +x {} +
+            fi
+            find install -maxdepth 1 -type f -name '*.sh' -exec chmod +x {} +
+            archive="dist/$PACKAGE_NAME.tar.gz"
+            tar -czf "$archive" -C install .
+          fi
+          echo "path=$archive" >> "$GITHUB_OUTPUT"
+
+      - name: Verify desktop archive contents
+        env:
+          ARCHIVE: ${{ steps.desktop_package.outputs.path }}
+        run: python tools/ci/verify_desktop_package.py "$ARCHIVE" "${{ matrix.os }}" "${{ matrix.arch }}"
+
       - uses: actions/upload-artifact@v4
         with:
           name: MaaLYSK-${{ matrix.os }}-${{ matrix.arch }}
-          path: "install"
+          path: ${{ steps.desktop_package.outputs.path }}
+          if-no-files-found: error
+          compression-level: 0
+
+  verify-macos:
+    name: Verify macOS archive (${{ matrix.arch }})
+    needs: [meta, install]
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: aarch64
+            runner: macos-15
+          - arch: x86_64
+            runner: macos-15-intel
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MaaLYSK-macos-${{ matrix.arch }}
+          path: artifact
+
+      - name: Check executable permissions and start bundled Python
+        shell: bash
+        env:
+          ARCHIVE: MaaLYSK-macos-${{ matrix.arch }}-${{ needs.meta.outputs.tag }}.tar.gz
+        run: |
+          mkdir unpacked
+          tar -xzf "artifact/$ARCHIVE" -C unpacked
+          cd unpacked
+          test -x ./MaaLYSK
+          test -x ./python/bin/python3
+          missing_permissions=$(find ./runtimes -type f -name MaaPiCli ! -perm -100 -print)
+          missing_permissions+=$(find . -maxdepth 1 -type f -name '*.sh' ! -perm -100 -print)
+          if [[ -n "$missing_permissions" ]]; then
+            printf '::error::Missing executable permissions in archive:\n%s\n' "$missing_permissions"
+            exit 1
+          fi
+          ./python/bin/python3 --version
+
+      - name: Load the packaged macOS Agent
+        working-directory: unpacked
+        shell: bash
+        timeout-minutes: 15
+        run: |
+          ./python/bin/python3 - <<'PY'
+          import json
+          import runpy
+          import sys
+          from pathlib import Path
+
+          agent = json.loads(Path("interface.json").read_text(encoding="utf-8"))["agent"]
+          if not Path(agent["child_exec"]).samefile(sys.executable):
+              raise SystemExit(f"Unexpected Agent interpreter: {agent['child_exec']}")
+          if agent["child_args"] != ["-u", "./agent/main.py"]:
+              raise SystemExit(f"Unexpected Agent arguments: {agent['child_args']}")
+
+          entry = runpy.run_path(agent["child_args"][1])
+          if not entry["deploy"]():
+              raise SystemExit("Packaged Agent dependency setup failed")
+
+          import custom
+          from maa.toolkit import Toolkit
+          from maa.library import Library
+
+          custom.register_all()
+          Toolkit.init_option("./")
+          print(f"Packaged Agent loaded with MaaFramework {Library.version()}")
+          PY
 
   changelog:
     name: Generate changelog
@@ -287,62 +390,20 @@ jobs:
 
   release:
     if: ${{ needs.meta.outputs.is_release == 'true' }}
-    needs: [meta, install, changelog, android]
+    needs: [meta, install, verify-macos, changelog, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: assets
 
-      - name: Set execute permissions for Unix artifacts
-        run: |
-          cd assets
-          for f in *; do
-            # 只对非 Windows 的 artifact 设置权限
-            if [[ "$f" != *win* ]]; then
-              echo "Setting permissions for: $f"
-              
-              # 设置 MaaLYSK 可执行权限
-              if [ -f "$f/MaaLYSK" ]; then
-                chmod +x "$f/MaaLYSK"
-                echo "  ✓ Set execute permission for $f/MaaLYSK"
-              fi
-
-              # upload-artifact 会丢失文件权限，这里补回其余可执行文件
-              # 内置 Python（Agent 启动需要）
-              if [ -d "$f/python/bin" ]; then
-                chmod +x "$f"/python/bin/*
-                echo "  ✓ Set execute permission for $f/python/bin/*"
-              fi
-              # MaaPiCli 及依赖安装脚本
-              find "$f/runtimes" -type f -name MaaPiCli -exec chmod +x {} + 2>/dev/null || true
-              find "$f" -maxdepth 1 -type f -name '*.sh' -exec chmod +x {} +
-            fi
-          done
-
-      - run: |
-          cd assets
-          for f in *; do
-            # Android artifact：仅将 APK 提到 Release 根目录，校验文件保留在构建产物中
-            if compgen -G "$f/*.apk" > /dev/null; then
-              mv "$f"/*.apk .
-              rm -rf "$f"
-              continue
-            fi
-            if [[ "$f" == *win* ]]; then
-              # Windows 平台使用 zip
-              (cd "$f" && zip -r ../$f-${{ needs.meta.outputs.tag }}.zip .)
-            else
-              # 其他平台使用 tar.gz
-              (cd "$f" && tar -czf ../$f-${{ needs.meta.outputs.tag }}.tar.gz .)
-            fi
-          done
-          # 删除子目录，只保留压缩文件和 APK
-          rm -rf */ 2>/dev/null || true
-
       - uses: softprops/action-gh-release@v2
         with:
-          files: assets/*
+          files: |
+            assets/MaaLYSK-*/*.zip
+            assets/MaaLYSK-*/*.tar.gz
+            assets/MaaLYSK-*/*.apk
+          fail_on_unmatched_files: true
           tag_name: ${{ needs.meta.outputs.tag }}
           body: |
             ${{ needs.changelog.outputs.release_body }}
