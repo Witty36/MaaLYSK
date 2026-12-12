@@ -1,6 +1,6 @@
 MaaLYSK更新日志
 
-# 🎉 **MaaLYSK v0.4.8-beta1**(公测版)
+# 🎉 **MaaLYSK v0.4.9-beta1**(公测版)
 
 ❗MaaLYSK本体 是免费哒，请勿有偿购买代下、安装等服务 ❗
 
@@ -12,28 +12,15 @@ MaaLYSK更新日志
 
   如果内置更新出现问题（如exe文件消失、UI报错等）请手动前往[【Mirror酱】](https://mirrorchyan.com/zh/projects?source=MaaLYSKnotice&rid=MaaLYSK)或[【Github】](https://github.com/Witty36/MaaLYSK/releases)下载最新版本，而不是重新下载旧版本后继续内置更新。
 
-### 📕 公测版v0.4.8-beta1更新内容
+### 📕 公测版v0.4.9-beta1更新内容
 
 ### 🌟限时活动每日领取
 
-沈星回日卡-星影守望活动领取
-
-### 🔗周常分享3次
-
-周常修复无法进入牵绊
-
-### 📞自动接电话
-
-修复昵称修改失败问题
-
-### 🪴家园
-
-【家园日常】新增作物演奏
-【流程优化】优化家园日常周常等流程
+修复沈星回日卡-星影守望活动领取问题
 
 ## ⚙️ 当前GUI版本
 
-更新UI版本v2.16.6，更新框架为5.16.1、OCR模型v6
+UI版本v2.16.6，框架v5.16.1、OCR模型v6
 
 安卓端更换Gui为MaaFWApp
 
