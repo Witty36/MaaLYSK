@@ -33,7 +33,7 @@
 				},
 				"选择夏以昼": {
 					"focus": {
-						"Node.Action.Succeeded": "进入沈星回限时抽喵喵徽章"
+						"Node.Action.Succeeded": "进入夏以昼限时抽喵喵徽章"
 					},
 					"next": ["进入限时抽喵喵徽章页面"]
 				}
