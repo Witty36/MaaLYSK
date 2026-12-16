@@ -112,6 +112,9 @@
 					"pipeline_override": {
 						"家园_补充种植准备": {
 							"enabled": true
+						},
+						"家园_准备进入批量种植流程": {
+							"enabled": true
 						}
 					},
 					"option": ["补种种子选择"]
@@ -120,6 +123,9 @@
 					"name": "No",
 					"pipeline_override": {
 						"家园_补充种植准备": {
+							"enabled": false
+						},
+						"家园_准备进入批量种植流程": {
 							"enabled": false
 						}
 					}
