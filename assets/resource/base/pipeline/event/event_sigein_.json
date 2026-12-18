@@ -126,30 +126,10 @@
 	},
 	"进入签到_心动挚礼": {
 		"recognition": {
-			"type": "Or",
+			"type": "OCR",
 			"param": {
-				"any_of": [
-					{
-						"recognition": {
-							"type": "TemplateMatch",
-							"param": {
-								"template": [
-									"event/signin/心动挚礼_黎深夕晖凝刻.png"
-								],
-								"roi": [85, 157, 350, 986]
-							}
-						}
-					},
-					{
-						"recognition": {
-							"type": "OCR",
-							"param": {
-								"expected": ["心动", "夕晖凝刻"],
-								"roi": [56, 151, 628, 954]
-							}
-						}
-					}
-				]
+				"expected": ["寂夜花述", "寂夜", "花述"],
+				"roi": [101,152,138,956]
 			}
 		},
 		"enabled": false,
