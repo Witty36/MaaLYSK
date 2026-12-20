@@ -1,16 +1,20 @@
 MaaLYSK更新日志
 
-# 🎉 **MaaLYSK v0.4.9-beta1**(公测版)
+# 🎉 **MaaLYSK v0.4.9**(正式版)
 
 ❗MaaLYSK本体 是免费哒，请勿有偿购买代下、安装等服务 ❗
 
-## 🐾当前游戏内活动版本🐾沈星回日卡🐾
+## 🐾当前游戏内活动版本🐾心动挚礼-秦彻·寂夜花述🐾
 
-- ## 重要通知
+### 📕 正式版v0.4.9更新内容
 
-  ❗❗本次更新由于预载了agent资源，如遇agent启动失败等问题，请完全删除包重新下载（不要内置更新）并复制对应配原先的配置！
+### 💫免费福利签到
 
-  如果内置更新出现问题（如exe文件消失、UI报错等）请手动前往[【Mirror酱】](https://mirrorchyan.com/zh/projects?source=MaaLYSKnotice&rid=MaaLYSK)或[【Github】](https://github.com/Witty36/MaaLYSK/releases)下载最新版本，而不是重新下载旧版本后继续内置更新。
+心动挚礼-秦彻·寂夜花述
+
+### 🪴家园日常
+
+家园日常点到空花坛 / 花坛全空时卡在花艺面板
 
 ### 📕 公测版v0.4.9-beta1更新内容
 
