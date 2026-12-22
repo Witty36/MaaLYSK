@@ -14,7 +14,7 @@
 
   <div style="display: flex; justify-content: center; gap: 5px; flex-wrap: wrap; margin-top: 10px;width:50%">
     <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white">
-    <img alt="platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-blueviolet">
+    <img alt="platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-blueviolet">
     <img alt=".NET" src="https://img.shields.io/badge/.NET-≥%2010-512BD4?logo=csharp">
     <img alt="license" src="https://img.shields.io/github/license/Witty36/MaaLYSK?label=license">
     <img alt="commit" src="https://img.shields.io/github/commit-activity/m/Witty36/MaaLYSK">
