@@ -341,7 +341,7 @@ onMounted(() => {
           </button>
           <span class="smart-download__action-tag">{{ props.detailHint ? '点击跳转至下方详情 ↓' : '点击展开下载渠道 ↓' }}</span>
         </template>
-        <a :href="androidGuideUrl" :class="{ 'smart-download__primary': detectedPlatform === 'android' }">
+        <a v-else :href="androidGuideUrl" class="smart-download__primary">
           {{ androidGuideLabel }}
         </a>
       </div>
