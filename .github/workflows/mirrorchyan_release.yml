@@ -18,6 +18,11 @@ jobs:
       matrix:
         os: [win, macos, linux]
         arch: [aarch64, x86_64]
+        include:
+          - os: android
+            arch: arm64
+          - os: android
+            arch: x64
     steps:
       - uses: MirrorChyan/uploading-action@v1
         with:
