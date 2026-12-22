@@ -43,19 +43,14 @@ export default defineConfig({
         plugins: [
             {
                 name: "notice-reload",
-                configureServer(server) {
-                    const pattern = path.join(noticeDir, "*.md");
-                    server.watcher.add(pattern);
-                    server.watcher.on("add", (file) => {
-                        if (file.endsWith(".md")) {
-                            server.ws.send({ type: "full-reload" });
-                        }
-                    });
-                    server.watcher.on("unlink", (file) => {
-                        if (file.endsWith(".md")) {
-                            server.ws.send({ type: "full-reload" });
-                        }
-                    });
+                hotUpdate({ file }) {
+                    if (this.environment.name !== "client" || !file.endsWith(".md") ||
+                        path.dirname(path.resolve(file)) !== noticeDir) return;
+
+                    // The popup imports the raw Markdown separately from its VitePress page.
+                    this.environment.moduleGraph.invalidateAll();
+                    this.environment.hot.send({ type: "full-reload" });
+                    return [];
                 },
             },
             {
