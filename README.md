@@ -16,7 +16,7 @@
     <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white">
     <img alt="platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-blueviolet">
     <img alt=".NET" src="https://img.shields.io/badge/.NET-≥%2010-512BD4?logo=csharp">
-    <img alt="license" src="https://img.shields.io/github/license/Witty36/MaaLYSK">
+    <img alt="license" src="https://img.shields.io/github/license/Witty36/MaaLYSK?label=license">
     <img alt="commit" src="https://img.shields.io/github/commit-activity/m/Witty36/MaaLYSK">
     <img alt="stars" src="https://img.shields.io/github/stars/Witty36/MaaLYSK?style=social">
     <img alt="downloads" src="https://img.shields.io/github/downloads/Witty36/MaaLYSK/total?style=social">
