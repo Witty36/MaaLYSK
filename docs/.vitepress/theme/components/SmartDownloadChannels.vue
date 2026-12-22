@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
-import { useData } from 'vitepress'
+import { useData, withBase } from 'vitepress'
 import { detectEnvironment as detectEnv, type Platform, type Arch } from '../utils/mirror'
 
 const props = withDefaults(defineProps<{
@@ -8,6 +8,9 @@ const props = withDefaults(defineProps<{
 }>(), {
   detailHint: '',
 })
+
+const androidGuideUrl = withBase('/zh_cn/manual/2.2.html#maalysk安卓端说明-测试阶段')
+const androidGuideLabel = '安卓安装说明'
 
 interface DownloadChannel {
   label: string
@@ -210,9 +213,9 @@ const recommendation = computed<DownloadRecommendation>(() => {
 
   if (platform === 'android') {
     return {
-      button: 'Android 暂不支持',
-      hint: '安卓端仍在测试阶段，暂不提供下载，如需使用测试版本自行前往Github下载（需科学上网）',
-      tone: 'danger',
+      button: androidGuideLabel,
+      hint: '安卓端仍在测试阶段。请查看 APK 下载和安装步骤。',
+      tone: 'brand',
     }
   }
 
@@ -325,17 +328,22 @@ onMounted(() => {
   <section ref="rootRef" class="smart-download" aria-label="智能下载渠道推荐">
     <div class="smart-download__hero">
       <div class="smart-download__action">
-        <button
-          type="button"
-          class="smart-download__primary"
-          :class="`smart-download__primary--${recommendation.tone}`"
-          :aria-expanded="isExpanded ? 'true' : 'false'"
-          aria-controls="download-channel-links"
-          @click="revealChannels"
-        >
-          {{ recommendation.button }}
-        </button>
-        <span class="smart-download__action-tag">{{ props.detailHint ? '点击跳转至下方详情 ↓' : '点击展开下载渠道 ↓' }}</span>
+        <template v-if="detectedPlatform !== 'android'">
+          <button
+            type="button"
+            class="smart-download__primary"
+            :class="`smart-download__primary--${recommendation.tone}`"
+            :aria-expanded="isExpanded ? 'true' : 'false'"
+            aria-controls="download-channel-links"
+            @click="revealChannels"
+          >
+            {{ recommendation.button }}
+          </button>
+          <span class="smart-download__action-tag">{{ props.detailHint ? '点击跳转至下方详情 ↓' : '点击展开下载渠道 ↓' }}</span>
+        </template>
+        <a :href="androidGuideUrl" :class="{ 'smart-download__primary': detectedPlatform === 'android' }">
+          {{ androidGuideLabel }}
+        </a>
       </div>
       <p class="smart-download__hint">
         {{ recommendation.hint }}
@@ -452,6 +460,11 @@ onMounted(() => {
 
 .smart-download__primary:active {
   transform: translateY(0);
+}
+
+.smart-download .smart-download__primary:any-link {
+  color: var(--vp-c-white);
+  text-decoration: none;
 }
 
 .smart-download__hint {
