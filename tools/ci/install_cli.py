@@ -87,6 +87,7 @@ def install_resource():
 
     interface["version"] = version
     interface["title"] = f"MaaLYSK | 恋与深空日常/肝活小助手 {version}"
+    interface["license"] = "LICENSE"
 
     strip_html_from_interface(interface)
 
@@ -105,6 +106,7 @@ def install_resource():
 def install_chores():
     shutil.copy2(working_dir / "README.md", install_path)
     shutil.copy2(working_dir / "LICENSE", install_path)
+    shutil.copy2(working_dir / "LICENSE-MaaXYZ", install_path)
     shutil.copy2(working_dir / "requirements.txt", install_path)
 
 

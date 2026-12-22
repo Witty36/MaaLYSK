@@ -109,6 +109,7 @@ def install_resource():
 
     interface["version"] = version
     interface["title"] = f"MaaLYSK | 恋与深空日常/肝活小助手 {version}"
+    interface["license"] = "LICENSE"
 
     with open(install_path / "interface.json", "w", encoding="utf-8") as f:
         jsonc.dump(interface, f, ensure_ascii=False, indent=4)
@@ -121,6 +122,10 @@ def install_chores():
     )
     shutil.copy2(
         working_dir / "LICENSE",
+        install_path,
+    )
+    shutil.copy2(
+        working_dir / "LICENSE-MaaXYZ",
         install_path,
     )
     shutil.copy2(

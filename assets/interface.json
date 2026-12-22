@@ -6,6 +6,7 @@
 	"version": "v0.4.3-beta1",
 	"icon": "./resource/base/image/logo.png",
 	"contact": "QQ群: 1065676561 <br>文档站：https://maalysk.top <br>Github：https://github.com/Witty36/MaaLYSK",
+	"license": "../LICENSE",
 	"mirrorchyan_rid": "MaaLYSK",
 	"mirrorchyan_multiplatform": true,
 	"welcome": [

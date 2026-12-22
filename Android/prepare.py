@@ -13,6 +13,7 @@ interface.json 在 assets/ 下，而 agent/ 与 requirements.txt 在仓库根，
     ├── requirements.txt
     ├── README.md
     ├── LICENSE
+    ├── LICENSE-MaaXYZ
     ├── LICENSE-MaaFwApp
     └── LICENSES.md
 
@@ -56,11 +57,12 @@ OCR_FILES = ("det.onnx", "rec.onnx", "keys.txt")
 
 LICENSES_MD = """# 许可证
 
-本 APK 同时包含以下两部分：
-
-- **MaaLYSK** 的资源与 agent：MIT License，见 [LICENSE](LICENSE)。
+- **MaaLYSK**：GNU Affero General Public License v3.0 only，见 [LICENSE](LICENSE)。
+- **MaaXYZ** 的 MIT 版权与许可声明，见 [LICENSE-MaaXYZ](LICENSE-MaaXYZ)。
 - **MaaFwApp** Android 外壳：GNU Affero General Public License v3.0，见
   [LICENSE-MaaFwApp](LICENSE-MaaFwApp)。
+
+MaaLYSK 的源码：https://github.com/Witty36/MaaLYSK
 
 MaaFwApp 的源码：https://github.com/Aliothmoon/MaaFwApp
 """
@@ -145,7 +147,7 @@ def stage(
         ROOT / "assets" / "resource", payload / "resource", ignore=RESOURCE_IGNORE
     )
     shutil.copytree(ROOT / "agent", payload / "agent", ignore=AGENT_IGNORE)
-    for name in ("requirements.txt", "README.md", "LICENSE"):
+    for name in ("requirements.txt", "README.md", "LICENSE", "LICENSE-MaaXYZ"):
         shutil.copy2(ROOT / name, payload / name)
 
     source = json.loads((ROOT / "assets" / "interface.json").read_text(encoding="utf-8"))

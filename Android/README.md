@@ -176,6 +176,6 @@ Android 目前没有 MirrorChyan 渠道，所以配方里没有 `update.mirrorch
 
 ## 许可
 
-MaaLYSK 是 MIT；MaaFwApp 是 AGPL-3.0。打出的 APK 会同时带上两份许可证：
-`LICENSE`、`LICENSE-MaaFwApp`，以及 `LICENSES.md` 说明。MaaFwApp 源码见
-<https://github.com/Aliothmoon/MaaFwApp>。
+APK 附带 MaaLYSK 的 AGPL-3.0-only 正文 `LICENSE`、MaaXYZ 的 MIT 声明
+`LICENSE-MaaXYZ`、MaaFwApp 外壳的许可证 `LICENSE-MaaFwApp`，以及应用内的
+`LICENSES.md` 说明。 [MaaFwApp 源码](https://github.com/Aliothmoon/MaaFwApp)

@@ -15,6 +15,7 @@ include:
   - requirements.txt
   - README.md
   - LICENSE
+  - LICENSE-MaaXYZ
   - LICENSE-MaaFwApp
   - LICENSES.md
 
