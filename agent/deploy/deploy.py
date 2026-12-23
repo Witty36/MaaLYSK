@@ -125,40 +125,6 @@ PIP_MIRRORS = [
 ]
 
 
-def get_available_mirror(mirrors: list[tuple[str, str]]) -> tuple[str, str] | None:
-    """逐个探测镜像源，返回第一个可用的 (名称, url)。"""
-    for name, url in mirrors:
-        try:
-            subprocess.run(
-                [
-                    sys.executable,
-                    "-m",
-                    "pip",
-                    "list",
-                    "--local",
-                    "--format=json",
-                    "-i",
-                    url,
-                ],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                timeout=10,
-                check=True,
-            )
-            logger.info(f"当前镜像源可用: {name} ({url})")
-            print(f"info: 当前镜像源可用: {name} ({url})")
-            return name, url
-        except subprocess.TimeoutExpired:
-            logger.warning(f"镜像源连接超时: {name}")
-        except subprocess.CalledProcessError:
-            logger.warning(f"镜像源返回错误: {name}")
-        except Exception as e:
-            logger.warning(f"检查镜像源 {name} 时发生未知错误: {e}")
-
-    logger.error("所有镜像源都不可用")
-    return None
-
-
 def _run_pip_command(cmd_args: list[str], operation_name: str) -> bool:
     """执行 pip 命令；成功只记一行，失败打印完整错误。"""
     logger.info(f"开始 {operation_name}...")
@@ -188,8 +154,8 @@ def _run_pip_command(cmd_args: list[str], operation_name: str) -> bool:
     return False
 
 
-def install_requirements(mirrors: list[str]) -> bool:
-    """一次性安装 requirements.txt 中所有依赖。"""
+def install_requirements(mirrors: list[tuple[str, str]]) -> bool:
+    """依次使用候选源安装整份 requirements.txt，安装成功后停止。"""
     main_py_path = get_main_py_path()
     requirements_path = main_py_path.parent.parent / "requirements.txt"
 
@@ -197,30 +163,28 @@ def install_requirements(mirrors: list[str]) -> bool:
         logger.error(f"requirements.txt 文件不存在于 {requirements_path.resolve()}")
         return False
 
-    mirror = get_available_mirror(mirrors)
-    if not mirror:
-        logger.error("没有可用的镜像源，安装依赖失败")
-        return False
-
-    mirror_name, mirror_url = mirror
     print("info: 开始从 requirements.txt 安装依赖...")
+    for mirror_name, mirror_url in mirrors:
+        cmd = [
+            sys.executable,
+            "-m",
+            "pip",
+            "install",
+            "-U",
+            "-r",
+            str(requirements_path),
+            "--no-warn-script-location",
+            "-i",
+            mirror_url,
+        ]
+        operation = f"使用 {mirror_name} 安装 {requirements_path.name} 中的依赖"
+        print(f"info: {operation}")
+        if _run_pip_command(cmd, operation):
+            print(f"info: 从 requirements.txt 安装依赖完成（{mirror_name}）")
+            return True
 
-    cmd = [
-        sys.executable,
-        "-m",
-        "pip",
-        "install",
-        "-U",
-        "-r",
-        str(requirements_path),
-        "--no-warn-script-location",
-        "-i",
-        mirror_url,
-    ]
-    success = _run_pip_command(cmd, "从 requirements.txt 安装依赖")
-    if success:
-        print("info: 从 requirements.txt 安装依赖完成")
-    return success
+    logger.error("所有候选源均未能安装依赖")
+    return False
 
 
 def deploy() -> bool:
