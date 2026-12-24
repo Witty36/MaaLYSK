@@ -349,7 +349,7 @@ jobs:
     needs: meta
     runs-on: ubuntu-latest
     outputs:
-      release_body: ${{ steps.git-cliff.outputs.content }}
+      release_body: ${{ steps.compose_release_notes.outputs.body }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -376,6 +376,38 @@ jobs:
         env:
           OUTPUT: CHANGES.md
           GITHUB_REPO: ${{ github.repository }}
+
+      - name: Combine in-app announcement and commit notes
+        id: compose_release_notes
+        if: ${{ needs.meta.outputs.is_release == 'true' }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from uuid import uuid4
+
+          announcement = Path("assets/resource/announcement/Changelog.md").read_text(encoding="utf-8")
+          announcement = "\n".join(
+              line for line in announcement.splitlines()
+              if line.strip() != "MaaLYSK更新日志"
+              and not (line.startswith("[") and "](https://mirrorchyan.com/" in line)
+          ).strip()
+          if not announcement:
+              raise SystemExit("The in-app changelog is empty.")
+
+          changelog = Path("CHANGES.md").read_text(encoding="utf-8")
+          lines = changelog.splitlines()
+          if "## Commit" not in lines:
+              raise SystemExit("git-cliff output is missing the ## Commit heading.")
+          commit_index = lines.index("## Commit")
+          heading = "\n".join(lines[:commit_index]).strip()
+          commits = "\n".join(lines[commit_index:]).strip()
+          body = "\n\n".join((heading, announcement, commits))
+
+          delimiter = f"RELEASE_NOTES_{uuid4().hex}"
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              output.write(f"body<<{delimiter}\n{body}\n{delimiter}\n")
+          PY
 
   android:
     if: ${{ needs.meta.outputs.is_release == 'true' }}
