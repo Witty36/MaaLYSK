@@ -34,6 +34,72 @@
 					}
 				},
 				{
+					"name": "恋与深空b服",
+					"pipeline_override": {
+						"恋与深空b服": {
+							"enabled": true
+						},
+						"sub_启动深空b服": {
+							"enabled": true
+						}
+					}
+				},
+				{
+					"name": "恋与深空米服",
+					"pipeline_override": {
+						"恋与深空米服": {
+							"enabled": true
+						},
+						"sub_启动深空米服": {
+							"enabled": true
+						}
+					}
+				},
+				{
+					"name": "恋与深空华为服",
+					"pipeline_override": {
+						"恋与深空华为服": {
+							"enabled": true
+						},
+						"sub_启动深空华为服": {
+							"enabled": true
+						}
+					}
+				},
+				{
+					"name": "恋与深空oppo服",
+					"pipeline_override": {
+						"恋与深空oppo服": {
+							"enabled": true
+						},
+						"sub_启动深空oppo服": {
+							"enabled": true
+						}
+					}
+				},
+				{
+					"name": "恋与深空vivo服",
+					"pipeline_override": {
+						"恋与深空vivo服": {
+							"enabled": true
+						},
+						"sub_启动深空vivo服": {
+							"enabled": true
+						}
+					}
+				},
+				{
+					"name": "恋与深空繁中服",
+					"pipeline_override": {
+						"恋与深空繁中服": {
+							"enabled": true
+						},
+						"sub_启动深空繁中服": {
+							"enabled": true
+						}
+					}
+				},
+				{
 					"name": "恋与深空国际服",
 					"pipeline_override": {
 						"恋与深空国际服": {
@@ -51,6 +117,17 @@
 							"enabled": true
 						},
 						"sub_启动深空日服": {
+							"enabled": true
+						}
+					}
+				},
+				{
+					"name": "恋与深空云服",
+					"pipeline_override": {
+						"恋与深空云服": {
+							"enabled": true
+						},
+						"sub_启动深空云服": {
 							"enabled": true
 						}
 					}

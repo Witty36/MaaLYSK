@@ -27,6 +27,90 @@
 					}
 				},
 				{
+					"name": "恋与深空b服",
+					"pipeline_override": {
+						"关闭恋与深空": {
+							"action": {
+								"type": "StopApp",
+								"param": {
+									"package": "com.papegames.lysk.cn.bilibili"
+								}
+							},
+							"focus": "关闭恋与深空b服"
+						}
+					}
+				},
+				{
+					"name": "恋与深空米服",
+					"pipeline_override": {
+						"关闭恋与深空": {
+							"action": {
+								"type": "StopApp",
+								"param": {
+									"package": "com.papegames.lysk.cn.mi"
+								}
+							},
+							"focus": "关闭恋与深空米服"
+						}
+					}
+				},
+				{
+					"name": "恋与深空华为服",
+					"pipeline_override": {
+						"关闭恋与深空": {
+							"action": {
+								"type": "StopApp",
+								"param": {
+									"package": "com.papegames.lysk.cn.huawei"
+								}
+							},
+							"focus": "关闭恋与深空华为服"
+						}
+					}
+				},
+				{
+					"name": "恋与深空oppo服",
+					"pipeline_override": {
+						"关闭恋与深空": {
+							"action": {
+								"type": "StopApp",
+								"param": {
+									"package": "com.papegames.lysk.cn.nearme.gamecenter"
+								}
+							},
+							"focus": "关闭恋与深空oppo服"
+						}
+					}
+				},
+				{
+					"name": "恋与深空vivo服",
+					"pipeline_override": {
+						"关闭恋与深空": {
+							"action": {
+								"type": "StopApp",
+								"param": {
+									"package": "com.papegames.lysk.cn.vivo"
+								}
+							},
+							"focus": "关闭恋与深空vivo服"
+						}
+					}
+				},
+				{
+					"name": "恋与深空繁中服",
+					"pipeline_override": {
+						"关闭恋与深空": {
+							"action": {
+								"type": "StopApp",
+								"param": {
+									"package": "com.papegames.lysk.tw"
+								}
+							},
+							"focus": "关闭恋与深空繁中服"
+						}
+					}
+				},
+				{
 					"name": "恋与深空国际服",
 					"pipeline_override": {
 						"关闭恋与深空": {
@@ -51,6 +135,20 @@
 								}
 							},
 							"focus": "关闭恋与深空日服"
+						}
+					}
+				},
+				{
+					"name": "恋与深空云服",
+					"pipeline_override": {
+						"关闭恋与深空": {
+							"action": {
+								"type": "StopApp",
+								"param": {
+									"package": "com.papegames.lysk.cloud.cn"
+								}
+							},
+							"focus": "关闭恋与深空云服"
 						}
 					}
 				}
