@@ -10,6 +10,7 @@
 		},
 		"next": [
 			"确认在朋友圈页面",
+			"[JumpBack]回到页面最顶端",
 			"[JumpBack]进入手机朋友圈",
 			"[JumpBack]点出手机页面菜单",
 			"[JumpBack]点击手机",
@@ -19,33 +20,11 @@
 	},
 	"确认在朋友圈页面": {
 		"recognition": {
-			"type": "Or",
+			"type": "TemplateMatch",
 			"param": {
-				"any_of": [
-					{
-						"recognition": {
-							"type": "TemplateMatch",
-							"param": {
-								"template": ["phone/朋友圈页面.png"],
-								"roi": [425, 32, 277, 202],
-								"threshold": 0.65
-							}
-						}
-					},
-					{
-						"recognition": {
-							"type": "TemplateMatch",
-							"param": {
-								"template": [
-									"phone/朋友圈页面1.png",
-									"phone/朋友圈页面2.png"
-								],
-								"roi": [550, 384, 107, 654],
-								"threshold": 0.65
-							}
-						}
-					}
-				]
+				"template": ["phone/朋友圈页面.png"],
+				"roi": [425, 32, 277, 202],
+				"threshold": 0.65
 			}
 		},
 		"action": {
@@ -59,9 +38,8 @@
 		"recognition": {
 			"type": "TemplateMatch",
 			"param": {
-				"template": ["phone/朋友圈页面.png"],
-				"roi": [425, 32, 277, 202],
-				"threshold": 0.65
+				"template": ["phone/朋友圈页面1.png", "phone/朋友圈页面2.png"],
+				"roi": [550, 384, 107, 654]
 			}
 		},
 		"action": {
@@ -72,9 +50,9 @@
 				"duration": 800
 			}
 		},
-		"inverse": true,
-		"repeat": 10,
-		"repeat_delay": 500
+		"repeat": 5,
+		"repeat_delay": 500,
+		"max_hit": 1
 	},
 	"选择朋友圈未回复": {
 		"recognition": {
@@ -146,7 +124,7 @@
 		"focus": {
 			"Node.Action.Succeeded": "开始读未回复朋友圈"
 		},
-		"timeout": 10000,
+		"timeout": 30000,
 		"next": [
 			"[JumpBack]选择朋友圈回复",
 			"[JumpBack]退出获得奖励popop",
@@ -355,7 +333,7 @@
 			"type": "TemplateMatch",
 			"param": {
 				"template": ["phone/停止找一找.png"],
-				"roi": [482, 757, 93, 267]
+				"roi": [476, 363, 101, 642]
 			}
 		},
 		"action": {
