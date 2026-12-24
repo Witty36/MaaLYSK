@@ -89,6 +89,22 @@
 			"type": "OCR",
 			"param": {
 				"expected": ["获得奖励", "获得"],
+				"roi": [273, 376, 190, 79]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [19, 936, 12, 13]
+			}
+		},
+		"next": []
+	},
+	"退出获得装扮popop": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["获得装扮"],
 				"roi": [46, 372, 420, 172]
 			}
 		},

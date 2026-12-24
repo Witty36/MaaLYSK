@@ -40,7 +40,6 @@
 			"[JumpBack]读黎深信息",
 			"[JumpBack]读祁煜信息",
 			"[JumpBack]读秦彻信息",
-			"[JumpBack]读夏以昼信息",
 			"[JumpBack]返回短信页面"
 		]
 	},
@@ -68,7 +67,8 @@
 			"[JumpBack]发送短信",
 			"[JumpBack]点击输入信息",
 			"[JumpBack]退出获得奖励popop",
-			"[JumpBack]退出牵绊度提升popop"
+			"[JumpBack]退出牵绊度提升popop",
+			"[JumpBack]退出获得装扮popop"
 		],
 		"on_error": ["null"]
 	},
@@ -96,7 +96,8 @@
 			"[JumpBack]发送短信",
 			"[JumpBack]点击输入信息",
 			"[JumpBack]退出获得奖励popop",
-			"[JumpBack]退出牵绊度提升popop"
+			"[JumpBack]退出牵绊度提升popop",
+			"[JumpBack]退出获得装扮popop"
 		],
 		"on_error": ["null"]
 	},
@@ -124,7 +125,8 @@
 			"[JumpBack]发送短信",
 			"[JumpBack]点击输入信息",
 			"[JumpBack]退出获得奖励popop",
-			"[JumpBack]退出牵绊度提升popop"
+			"[JumpBack]退出牵绊度提升popop",
+			"[JumpBack]退出获得装扮popop"
 		],
 		"on_error": ["null"]
 	},
@@ -152,7 +154,8 @@
 			"[JumpBack]发送短信",
 			"[JumpBack]点击输入信息",
 			"[JumpBack]退出获得奖励popop",
-			"[JumpBack]退出牵绊度提升popop"
+			"[JumpBack]退出牵绊度提升popop",
+			"[JumpBack]退出获得装扮popop"
 		],
 		"on_error": ["null"]
 	},
@@ -180,7 +183,8 @@
 			"[JumpBack]发送短信",
 			"[JumpBack]点击输入信息",
 			"[JumpBack]退出获得奖励popop",
-			"[JumpBack]退出牵绊度提升popop"
+			"[JumpBack]退出牵绊度提升popop",
+			"[JumpBack]退出获得装扮popop"
 		],
 		"on_error": ["null"]
 	},
