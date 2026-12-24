@@ -177,7 +177,7 @@ def install_requirements(mirrors: list[tuple[str, str]]) -> bool:
             "-i",
             mirror_url,
         ]
-        operation = f"使用 {mirror_name} 安装 {requirements_path.name} 中的依赖"
+        operation = f"使用 {mirror_name} 安装 {requirements_path.name} 中的依赖，请耐心等待"
         print(f"info: {operation}")
         if _run_pip_command(cmd, operation):
             print(f"info: 从 requirements.txt 安装依赖完成（{mirror_name}）")
