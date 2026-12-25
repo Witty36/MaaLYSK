@@ -554,6 +554,35 @@
 		"focus": "网络连接失败,尝试点击关闭弹窗",
 		"next": []
 	},
+	"资源更新提示popop": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["未下载", "资源存在更新", "重新开始下载"],
+				"roi": [80, 460, 560, 190]
+			}
+		},
+		"action": {
+			"type": "DoNothing"
+		},
+		"focus": "检测到资源更新提示弹窗,尝试点击确定",
+		"next": ["点击资源更新确定"]
+	},
+	"点击资源更新确定": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["确定"],
+				"roi": [200, 600, 320, 140]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 1000,
+		"next": []
+	},
 	"断线重连popop": {
 		"recognition": {
 			"type": "TemplateMatch",

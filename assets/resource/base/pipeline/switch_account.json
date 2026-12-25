@@ -70,6 +70,7 @@
 		"enabled": false,
 		"next": [
 			"主页面切换账号",
+			"[JumpBack]资源更新提示popop",
 			"[JumpBack]sub_关闭公告",
 			"[JumpBack]切换账号公告确认",
 			"用户中心",
