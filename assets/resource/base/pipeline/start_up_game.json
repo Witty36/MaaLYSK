@@ -21,8 +21,10 @@
 		"enabled": false,
 		"next": [
 			"是否主页面",
+			"[JumpBack]资源更新提示popop",
 			"[JumpBack]sub_关闭公告",
 			"[JumpBack]sub_点击账号登录",
+			"[JumpBack]sub_OCR点击登录",
 			"[JumpBack]网络连接失败popop",
 			"[JumpBack]断线重连popop",
 			"[JumpBack]sub_进入游戏",
@@ -36,6 +38,7 @@
 		"enabled": false,
 		"next": [
 			"是否主页面",
+			"[JumpBack]资源更新提示popop",
 			"[JumpBack]sub_关闭公告",
 			"[JumpBack]sub_点击账号登录",
 			"[JumpBack]网络连接失败popop",
@@ -51,6 +54,7 @@
 		"enabled": false,
 		"next": [
 			"是否主页面",
+			"[JumpBack]资源更新提示popop",
 			"[JumpBack]sub_关闭公告",
 			"[JumpBack]sub_点击账号登录",
 			"[JumpBack]网络连接失败popop",
@@ -66,6 +70,7 @@
 		"enabled": false,
 		"next": [
 			"是否主页面",
+			"[JumpBack]资源更新提示popop",
 			"[JumpBack]sub_关闭公告",
 			"[JumpBack]sub_点击账号登录",
 			"[JumpBack]网络连接失败popop",
@@ -81,6 +86,7 @@
 		"enabled": false,
 		"next": [
 			"是否主页面",
+			"[JumpBack]资源更新提示popop",
 			"[JumpBack]sub_关闭公告",
 			"[JumpBack]sub_点击账号登录",
 			"[JumpBack]网络连接失败popop",
@@ -96,6 +102,7 @@
 		"enabled": false,
 		"next": [
 			"是否主页面",
+			"[JumpBack]资源更新提示popop",
 			"[JumpBack]sub_关闭公告",
 			"[JumpBack]sub_点击账号登录",
 			"[JumpBack]网络连接失败popop",
@@ -111,6 +118,7 @@
 		"enabled": false,
 		"next": [
 			"是否主页面",
+			"[JumpBack]资源更新提示popop",
 			"[JumpBack]sub_关闭公告",
 			"[JumpBack]sub_点击账号登录",
 			"[JumpBack]网络连接失败popop",
@@ -126,6 +134,7 @@
 		"enabled": false,
 		"next": [
 			"是否主页面",
+			"[JumpBack]资源更新提示popop",
 			"[JumpBack]sub_关闭公告",
 			"[JumpBack]sub_点击账号登录",
 			"[JumpBack]网络连接失败popop",
@@ -141,6 +150,7 @@
 		"enabled": false,
 		"next": [
 			"是否主页面",
+			"[JumpBack]资源更新提示popop",
 			"[JumpBack]sub_关闭公告",
 			"[JumpBack]sub_点击账号登录",
 			"[JumpBack]网络连接失败popop",
@@ -156,6 +166,7 @@
 		"enabled": false,
 		"next": [
 			"是否主页面",
+			"[JumpBack]资源更新提示popop",
 			"[JumpBack]sub_关闭公告",
 			"[JumpBack]sub_点击账号登录",
 			"[JumpBack]网络连接失败popop",
@@ -293,6 +304,20 @@
 			"param": {
 				"template": ["login/账号登录.png", "login/账号登录1.png"],
 				"roi": [242, 715, 227, 83]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 1000
+	},
+	"sub_OCR点击登录": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["^登录$"],
+				"roi": [220, 670, 280, 140]
 			}
 		},
 		"action": {
