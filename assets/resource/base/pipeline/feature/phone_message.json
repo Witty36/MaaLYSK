@@ -66,6 +66,7 @@
 			"[JumpBack]选择第一条短信",
 			"[JumpBack]发送短信",
 			"[JumpBack]点击输入信息",
+			"[JumpBack]点击未领红包",
 			"[JumpBack]退出获得奖励popop",
 			"[JumpBack]退出牵绊度提升popop",
 			"[JumpBack]退出获得装扮popop"
@@ -95,6 +96,7 @@
 			"[JumpBack]选择第一条短信",
 			"[JumpBack]发送短信",
 			"[JumpBack]点击输入信息",
+			"[JumpBack]点击未领红包",
 			"[JumpBack]退出获得奖励popop",
 			"[JumpBack]退出牵绊度提升popop",
 			"[JumpBack]退出获得装扮popop"
@@ -124,6 +126,7 @@
 			"[JumpBack]选择第一条短信",
 			"[JumpBack]发送短信",
 			"[JumpBack]点击输入信息",
+			"[JumpBack]点击未领红包",
 			"[JumpBack]退出获得奖励popop",
 			"[JumpBack]退出牵绊度提升popop",
 			"[JumpBack]退出获得装扮popop"
@@ -153,6 +156,7 @@
 			"[JumpBack]选择第一条短信",
 			"[JumpBack]发送短信",
 			"[JumpBack]点击输入信息",
+			"[JumpBack]点击未领红包",
 			"[JumpBack]退出获得奖励popop",
 			"[JumpBack]退出牵绊度提升popop",
 			"[JumpBack]退出获得装扮popop"
@@ -182,6 +186,7 @@
 			"[JumpBack]选择第一条短信",
 			"[JumpBack]发送短信",
 			"[JumpBack]点击输入信息",
+			"[JumpBack]点击未领红包",
 			"[JumpBack]退出获得奖励popop",
 			"[JumpBack]退出牵绊度提升popop",
 			"[JumpBack]退出获得装扮popop"
@@ -237,6 +242,83 @@
 				"target": [176, 1175, 64, 17]
 			}
 		},
+		"next": []
+	},
+	"点击未领红包": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"sub_name": "短信红包图标",
+						"recognition": {
+							"type": "TemplateMatch",
+							"param": {
+								"template": ["phone/短信红包.png"],
+								"roi": [150, 150, 140, 990],
+								"threshold": 0.8
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "ColorMatch",
+							"param": {
+								"lower": [215, 40, 40],
+								"upper": [255, 115, 115],
+								"roi": "短信红包图标",
+								"roi_offset": [220, -25, 0, -25],
+								"count": 30
+							}
+						}
+					}
+				],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"focus": {
+			"Node.Action.Succeeded": "发现未领取红包,尝试领取"
+		},
+		"post_delay": 1000,
+		"next": ["拆开红包"]
+	},
+	"拆开红包": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["开"],
+				"roi": [280, 700, 160, 160]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 1500,
+		"next": ["关闭红包结果"]
+	},
+	"关闭红包结果": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["发来的红包"],
+				"roi": [180, 360, 360, 140]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [360, 1100, 40, 40]
+			}
+		},
+		"focus": {
+			"Node.Action.Succeeded": "红包领取完成"
+		},
+		"post_delay": 1000,
 		"next": []
 	},
 	"返回短信页面": {
