@@ -80,7 +80,6 @@
 				"roi": [404, 1190, 68, 69],
 				"green_mask": true
 			}
-		},
-		"next": ["stop"]
+		}
 	}
 }
