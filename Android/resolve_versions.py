@@ -2,7 +2,7 @@
 """解析 Android 构建要用的 MaaFW / MaaAgentCoreAndroid 配对版本。
 
 版本链条：
-    requirements.txt  maafw==X
+    requirements.txt  maafw==X（Android 目标和实际配对均不得低于外壳下限）
         ↓
     build_agent_bundle.py  CORE_PY（例如 3.13.15）
         ↓
@@ -40,6 +40,8 @@ CORE_TAG_RE = re.compile(
 )
 
 ENV_OVERRIDE = "AGENT_CORE_TAG"
+# 与锁定的 MaaFwApp scripts/setup_maa_framework.py 的 MIN_VERSION 一致。
+MIN_MAAFW = Version("6.0.0")
 
 
 @dataclass(frozen=True)
@@ -164,6 +166,16 @@ def resolve(
     return Resolution(tag, raw, True, tuple(warnings))
 
 
+def resolve_android(
+    pin: str, core_py: str, tags: list[str], override: str = ""
+) -> Resolution:
+    target = str(MIN_MAAFW) if parse_version(pin) < MIN_MAAFW else pin
+    result = resolve(target, core_py, tags, override)
+    if parse_version(result.maafw_version) < MIN_MAAFW:
+        raise ValueError(f"MaaFwApp 要求 maafw >= {MIN_MAAFW}，无法使用 {result.core_tag}")
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--requirements", type=Path, required=True)
@@ -199,7 +211,7 @@ def main() -> int:
         ).read_text(encoding="utf-8")
         core_py = read_core_py(shell_script)
         tags = args.core_tags.read_text(encoding="utf-8").splitlines()
-        resolution = resolve(pin, core_py, tags, args.agent_core_tag)
+        resolution = resolve_android(pin, core_py, tags, args.agent_core_tag)
         maafw_tags = (
             args.maafw_tags.read_text(encoding="utf-8").splitlines()
             if args.maafw_tags

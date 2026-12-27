@@ -2,10 +2,14 @@ name: Android APK (MaaFwApp)
 
 # 两个入口共用这一份构建逻辑：
 # - workflow_dispatch：手动出 debug / release 测试包，只上传 artifact，不发布
-# - workflow_call：由 install.yml 在发版时调用，release job 等它成功后再建 Release
+# - workflow_call：由 install.yml 发版或 sync-maafwapp.yml 验证候选版本
 on:
   workflow_call:
     inputs:
+      sync_ref:
+        description: 同步工作流验证的候选子模块 SHA，留空使用仓库锁定的提交
+        type: string
+        default: ""
       assemble:
         description: debug 或 release
         type: string
@@ -36,7 +40,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-${{ github.ref }}-${{ github.event_name }}
+  group: android-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   # 手动测试可以互相取消；发版调用时不要取消
   cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}
 
@@ -45,9 +49,6 @@ env:
   RELEASE_TAG: ${{ inputs.release_tag || '' }}
   AGENT_CORE_REPO: Aliothmoon/MaaAgentCoreAndroid
   MAAFW_REPO: MaaXYZ/MaaFramework
-  SHELL_REPO: Aliothmoon/MaaFwApp
-  # 与 Android/patches/maafwapp-maalysk.patch 的基线保持一致
-  SHELL_REF: f29a0b0d5e5ebdc845368f0e98e8104911765c1a
   PYTHONUTF8: "1"
 
 jobs:
@@ -68,24 +69,35 @@ jobs:
       - name: Checkout MaaLYSK
         uses: actions/checkout@v4
         with:
-          path: resource-source
           # workflow_call 传入 tag 时显式检出该 tag；手动测试用当前 ref
           ref: ${{ env.RELEASE_TAG != '' && env.RELEASE_TAG || github.sha }}
           fetch-depth: 0
           submodules: recursive
+          persist-credentials: false
 
-      - name: Checkout MaaFwApp
-        uses: actions/checkout@v4
+      - name: Load sync candidate
+        if: inputs.sync_ref
+        uses: actions/download-artifact@v4
         with:
-          repository: ${{ env.SHELL_REPO }}
-          ref: ${{ env.SHELL_REF }}
-          path: maafw-source
+          name: maafwapp-candidate
+          path: Android/patches
+
+      - name: Checkout candidate submodule revision
+        if: inputs.sync_ref
+        working-directory: Android/MaaFwApp
+        env:
+          REF: ${{ inputs.sync_ref }}
+        run: |
+          [[ "$REF" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags --depth=1 origin "$REF"
+          git checkout --detach "$REF"
 
       - name: Apply portrait patch
         run: |
-          patch="$GITHUB_WORKSPACE/resource-source/Android/patches/maafwapp-maalysk.patch"
-          git -C maafw-source apply --check "$patch"
-          git -C maafw-source apply "$patch"
+          patch="$GITHUB_WORKSPACE/Android/patches/maafwapp-maalysk.patch"
+          grep -Fq "Aliothmoon/MaaFwApp $(git -C Android/MaaFwApp rev-parse HEAD)" "$patch"
+          git -C Android/MaaFwApp apply --check "$patch"
+          git -C Android/MaaFwApp apply "$patch"
 
       - name: Set up JDK
         uses: actions/setup-java@v4
@@ -138,9 +150,9 @@ jobs:
             > "$RUNNER_TEMP/core-tags.txt"
           gh api "repos/$MAAFW_REPO/releases" --paginate --jq '.[].tag_name' \
             > "$RUNNER_TEMP/maafw-tags.txt"
-          python resource-source/Android/resolve_versions.py \
-            --requirements resource-source/requirements.txt \
-            --shell-source maafw-source \
+          python Android/resolve_versions.py \
+            --requirements requirements.txt \
+            --shell-source Android/MaaFwApp \
             --core-tags "$RUNNER_TEMP/core-tags.txt" \
             --maafw-tags "$RUNNER_TEMP/maafw-tags.txt" \
             --agent-core-tag "$AGENT_CORE_TAG" \
@@ -157,50 +169,50 @@ jobs:
 
       - name: Configure OCR models
         run: |
-          python resource-source/tools/ci/configure.py
+          python tools/ci/configure.py
           for name in det.onnx rec.onnx keys.txt; do
-            test -s "resource-source/assets/resource/base/model/ocr/$name"
+            test -s "assets/resource/base/model/ocr/$name"
           done
 
       - name: Test Android packaging scripts
-        run: python -m unittest discover -s resource-source/Android/tests -v
+        run: python -m unittest discover -s Android/tests -v
 
       - name: Stage MaaLYSK payload
         run: |
-          python resource-source/Android/prepare.py \
+          python Android/prepare.py \
             --version "${{ steps.version.outputs.version }}" \
             --version-code "${{ steps.version.outputs.version_code }}" \
             --maafw-version "${{ steps.version.outputs.maafw_version }}" \
             --agent-core-tag "${{ steps.version.outputs.core_tag }}" \
             --abi "${{ matrix.abi }}" \
-            --shell-source "$GITHUB_WORKSPACE/maafw-source" \
-            --work "$GITHUB_WORKSPACE/resource-source/Android/.build"
+            --shell-source "$GITHUB_WORKSPACE/Android/MaaFwApp" \
+            --work "$GITHUB_WORKSPACE/Android/.build"
 
       - name: Cache MaaFwApp agent core
         uses: actions/cache@v4
         with:
-          path: maafw-source/.maafw
-          key: maa-agent-core-${{ runner.os }}-${{ matrix.abi }}-${{ steps.version.outputs.core_tag }}-${{ hashFiles('maafw-source/scripts/build_agent_bundle.py') }}
+          path: Android/MaaFwApp/.maafw
+          key: maa-agent-core-${{ runner.os }}-${{ matrix.abi }}-${{ steps.version.outputs.core_tag }}-${{ hashFiles('Android/MaaFwApp/scripts/build_agent_bundle.py') }}
 
       - name: Build agent runtime
         run: |
-          python maafw-source/scripts/build_agent_bundle.py \
-            --out "$GITHUB_WORKSPACE/resource-source/Android/.build/agent-dist" \
+          python Android/MaaFwApp/scripts/build_agent_bundle.py \
+            --out "$GITHUB_WORKSPACE/Android/.build/agent-dist" \
             --abi "${{ matrix.abi }}" \
             --core-tag "${{ steps.version.outputs.core_tag }}" \
-            --requirements "$GITHUB_WORKSPACE/resource-source/requirements.txt"
+            --requirements "$GITHUB_WORKSPACE/Android/.build/payload/requirements.txt"
 
       - name: Deploy MaaFramework
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python maafw-source/scripts/setup_maa_framework.py \
+          python Android/MaaFwApp/scripts/setup_maa_framework.py \
             --tag "${{ steps.version.outputs.maafw_tag }}" \
             --abi "${{ matrix.abi }}"
 
       - name: Write local.properties
         run: |
-          cat > maafw-source/local.properties <<EOF
+          cat > Android/MaaFwApp/local.properties <<EOF
           sdk.dir=${ANDROID_HOME}
           build.debugAbi=${{ matrix.abi }}
           build.releaseAbi=${{ matrix.abi }}
@@ -230,9 +242,9 @@ jobs:
           echo "path=$path" >> "$GITHUB_OUTPUT"
 
       - name: Build APK
-        working-directory: maafw-source
+        working-directory: Android/MaaFwApp
         env:
-          PI_PROFILE: ${{ github.workspace }}/resource-source/Android/profile.yaml
+          PI_PROFILE: ${{ github.workspace }}/Android/profile.yaml
           BUILD_VERSION_NAME: ${{ steps.version.outputs.version }}
           BUILD_VERSION_CODE: ${{ steps.version.outputs.version_code }}
           MAALYSK_APP_ID: ${{ steps.version.outputs.app_id_suffix }}
@@ -255,12 +267,12 @@ jobs:
           CERT: ${{ vars.ANDROID_SIGNING_CERT_SHA256 }}
         run: |
           build_type="${{ steps.version.outputs.build_type }}"
-          apk="maafw-source/app/build/outputs/apk/$build_type/app-$build_type.apk"
+          apk="Android/MaaFwApp/app/build/outputs/apk/$build_type/app-$build_type.apk"
           extra=()
           if [[ "$build_type" == release && -n "$CERT" ]]; then
             extra+=(--certificate-sha256 "$CERT")
           fi
-          python resource-source/Android/verify_apk.py "$apk" \
+          python Android/verify_apk.py "$apk" \
             --abi "${{ matrix.abi }}" \
             --version "${{ steps.version.outputs.version }}" \
             --version-code "${{ steps.version.outputs.version_code }}" \

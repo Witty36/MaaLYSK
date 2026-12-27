@@ -38,6 +38,23 @@ class ReadTests(unittest.TestCase):
             resolve_versions.read_core_py("CORE_TAG = 'x'\n")
 
 
+class AndroidVersionTests(unittest.TestCase):
+    def test_desktop_pin_below_shell_minimum(self):
+        tags = TAGS + ["3.13.15-maafw6.0.0"]
+        got = resolve_versions.resolve_android("5.16.1", CORE_PY, tags)
+        self.assertEqual(got.core_tag, "3.13.15-maafw6.0.0")
+
+    def test_incompatible_fallback_and_override(self):
+        for override in ("", TAGS[0]):
+            with self.subTest(override=override), self.assertRaisesRegex(ValueError, "MaaFwApp"):
+                resolve_versions.resolve_android("6.0.0", CORE_PY, TAGS, override)
+
+    def test_newer_pin_preserved(self):
+        tags = ["3.13.15-maafw6.0.0", "3.13.15-maafw6.1.0"]
+        got = resolve_versions.resolve_android("6.1.0", CORE_PY, tags)
+        self.assertEqual(got.maafw_version, "6.1.0")
+
+
 class ResolveTests(unittest.TestCase):
     def test_exact_match(self):
         got = resolve_versions.resolve("5.15.0", CORE_PY, TAGS)

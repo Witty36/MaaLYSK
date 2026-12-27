@@ -101,8 +101,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: true
+      - name: Checkout desktop OCR assets
+        run: git submodule update --init --depth=1 -- assets/MaaCommonAssets
 
       - name: Download MaaFramework
         uses: robinraju/release-downloader@v1

@@ -147,8 +147,16 @@ def stage(
         ROOT / "assets" / "resource", payload / "resource", ignore=RESOURCE_IGNORE
     )
     shutil.copytree(ROOT / "agent", payload / "agent", ignore=AGENT_IGNORE)
-    for name in ("requirements.txt", "README.md", "LICENSE", "LICENSE-MaaXYZ"):
+    for name in ("README.md", "LICENSE", "LICENSE-MaaXYZ"):
         shutil.copy2(ROOT / name, payload / name)
+    # Android 使用内核自带的绑定，保留桌面端的其他依赖。
+    requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+    requirements, count = re.subn(
+        r"^maafw==[^\s;#]+", f"maafw=={maafw_version}", requirements, flags=re.MULTILINE
+    )
+    if count != 1:
+        raise ValueError("requirements.txt 必须包含唯一的 maafw==X")
+    (payload / "requirements.txt").write_text(requirements, encoding="utf-8", newline="\n")
 
     source = json.loads((ROOT / "assets" / "interface.json").read_text(encoding="utf-8"))
     write_json(payload / "interface.json", android_interface(source, version))

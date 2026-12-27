@@ -6,6 +6,7 @@ MaaLYSK 的 `assets/interface.json` 不在仓库根，`agent/` 也不在 `assets
 
 ```text
 Android/
+├── MaaFwApp/                    # 官方外壳 Git 子模块，主仓锁定提交
 ├── profile.yaml                 # MaaFwApp 打包配方
 ├── prepare.py                   # 组装 .build/payload（interface/resource/agent/...）
 ├── verify_apk.py                # 出包后的结构与签名校验
@@ -21,8 +22,7 @@ Android/
 
 MaaLYSK 的流水线是 **720×1280 竖屏**（全屏模板就是 720×1280，ROI 最大到 y≈1145）。
 MaaFwApp 上游在构建期强制 `display.presets` 横屏，且内置档位是 1280×720 / 1920×1080。
-[`patches/maafwapp-maalysk.patch`](patches/maafwapp-maalysk.patch) 基于锁定提交
-`f29a0b0d5e5ebdc845368f0e98e8104911765c1a` 做四件事：
+[`patches/maafwapp-maalysk.patch`](patches/maafwapp-maalysk.patch) 基于 [MaaFwApp 子模块](MaaFwApp) 锁定的提交做四件事：
 
 1. 允许 profile 声明竖屏 preset（只挡掉正方形）
 2. 虚拟屏默认尺寸改成 720×1280
@@ -38,13 +38,13 @@ MaaFwApp 上游在构建期强制 `display.presets` 横屏，且内置档位是 
 需要 JDK 17、Android SDK（platform 37、build-tools 36.0.0、NDK 29、CMake 3.22.1）、Python 3.13。
 
 ```bash
-# 1. 准备 MaaFwApp（任意 checkout 都可以，下面用 <MaaFwApp> 表示）
-git clone https://github.com/Aliothmoon/MaaFwApp.git <MaaFwApp>
-git -C <MaaFwApp> checkout f29a0b0d5e5ebdc845368f0e98e8104911765c1a
+# 1. 在 MaaLYSK 仓库根目录初始化子模块
+git submodule update --init --recursive
+root="$PWD"
 
 # 2. 应用竖屏/版本号补丁
-git -C <MaaFwApp> apply --check "$PWD/Android/patches/maafwapp-maalysk.patch"
-git -C <MaaFwApp> apply "$PWD/Android/patches/maafwapp-maalysk.patch"
+git -C Android/MaaFwApp apply --check "$PWD/Android/patches/maafwapp-maalysk.patch"
+git -C Android/MaaFwApp apply "$PWD/Android/patches/maafwapp-maalysk.patch"
 
 # 3. OCR 模型（MaaCommonAssets 子模块，不进 git）
 python tools/ci/configure.py
@@ -52,38 +52,38 @@ python tools/ci/configure.py
 # 4. 组装 payload
 python Android/prepare.py --version v0.4.6-beta1 \
     --version-code 10201 \
-    --maafw-version 5.13.1 \
-    --agent-core-tag 3.13.15-maafw5.13.1 \
+    --maafw-version 6.0.0 \
+    --agent-core-tag 3.13.15-maafw6.0.0 \
     --abi arm64-v8a \
-    --shell-source <MaaFwApp>
+    --shell-source Android/MaaFwApp
 
-# 5. Python agent 运行时（内核 tag 与 requirements.txt 的 maafw==X 对齐）
-python <MaaFwApp>/scripts/build_agent_bundle.py \
+# 5. Python agent 运行时（内核 tag 与 Android 构建解析结果一致）
+python Android/MaaFwApp/scripts/build_agent_bundle.py \
     --out Android/.build/agent-dist \
     --abi arm64-v8a \
-    --core-tag 3.13.15-maafw5.13.1 \
-    --requirements requirements.txt
+    --core-tag 3.13.15-maafw6.0.0 \
+    --requirements Android/.build/payload/requirements.txt
 
-# 6. MaaFramework 原生库（版本与 requirements.txt 的 maafw==X 对齐）
+# 6. MaaFramework 原生库（版本与 Android 内核一致）
 #    脚本通过 GitHub API 查 release，匿名请求容易 403；本地建议带 GITHUB_TOKEN
-GITHUB_TOKEN=<token> python <MaaFwApp>/scripts/setup_maa_framework.py --tag v5.13.1 --abi arm64-v8a
+GITHUB_TOKEN=<token> python Android/MaaFwApp/scripts/setup_maa_framework.py --tag v6.0.0 --abi arm64-v8a
 
 # 7. local.properties（不进 git；pi.profile 也可以用 PI_PROFILE 环境变量）
-cat > <MaaFwApp>/local.properties <<EOF
+cat > Android/MaaFwApp/local.properties <<EOF
 sdk.dir=/path/to/Android/Sdk
 build.debugAbi=arm64-v8a
 build.releaseAbi=arm64-v8a
 EOF
 
 # 8. 出包
-cd <MaaFwApp>
-PI_PROFILE="<MaaLYSK>/Android/profile.yaml" \
+cd Android/MaaFwApp
+PI_PROFILE="$root/Android/profile.yaml" \
 BUILD_VERSION_NAME=v0.4.6-beta1 \
 BUILD_VERSION_CODE=10201 \
 ./gradlew :app:assembleDebug
 ```
 
-APK 在 `<MaaFwApp>/app/build/outputs/apk/debug/app-debug.apk`（release 为
+APK 在 `Android/MaaFwApp/app/build/outputs/apk/debug/app-debug.apk`（release 为
 `.../apk/release/app-release.apk`）。出 x86_64 包时：第 4/5/6 步的 `--abi` 换成
 `x86_64`，`--agent-core-tag` 不变，`local.properties` 里两个 ABI 也换成 `x86_64`。
 
@@ -131,11 +131,11 @@ tag 发版缺签名材料会直接失败——未签名 APK 装不上。
 
 `Resolve versions` 步骤会用 [resolve_versions.py](resolve_versions.py) 解析 MaaFW / 内核配对：
 
-- 从 `requirements.txt` 读 `maafw==X`
+- 从根目录 `requirements.txt` 读 `maafw==X`。当前外壳最低要求正式版 6.0.0，低于该版本时仅 Android 将目标版本提升到 6.0.0。打包时将实际配对版本写入 payload 的 `requirements.txt`，桌面端依赖保持不变。
 - 从 MaaFwApp 的 `scripts/build_agent_bundle.py` 读 `CORE_PY`（当前 `3.13.15`）
 - 在 `MaaAgentCoreAndroid` 里找 `<CORE_PY>-maafwX`
 - 精确配对优先；内核还没发 `X` 时自动退到“不高于 X 的最近配对”，打 warning
-- 固定版本比内核全部配对都旧时直接失败，并列出现有配对
+- 没有可用配对、回退或应急覆盖低于 6.0.0 时构建失败
 
 应急时可以在手动 dispatch 里填 `agent_core_tag`，或配置仓库变量 `AGENT_CORE_TAG`。
 覆盖后 client 原生库会跟着内核走，和 `requirements.txt` 的固定版本可能不同，构建日志会打 warning。
@@ -170,9 +170,31 @@ Android 目前没有 MirrorChyan 渠道，所以配方里没有 `update.mirrorch
 
 ## 更新 MaaFwApp
 
-1. 改 CI 里的 `SHELL_REF`（和本文档的锁定提交）
-2. 在 `f29a0b0` 的基础上重新生成 `patches/maafwapp-maalysk.patch`
-3. 确认 `git apply --check` 通过后再发版；补丁失效时 CI 会在第一步就报错
+在 GitHub 的 **Actions → Sync MaaFwApp → Run workflow** 选择默认分支运行。
+首次使用前，在 **Settings → Actions → General → Workflow permissions** 确认允许
+**Allow GitHub Actions to create and approve pull requests**。工作流只创建 PR，不审批、合并或发布。
+
+1. [同步工作流](../.github/workflows/sync-maafwapp.yml) 比较上游 `main` 和
+   主仓锁定的 `Android/MaaFwApp` 子模块提交。相同时直接结束。
+2. 检查上游 MaaFramework 最低版本，重新生成补丁并检查能否应用。补丁冲突或最低版本提高时，
+   先人工核对补丁或 `resolve_versions.py`，避免在未验证兼容性的情况下升级内核。
+3. 使用同一份候选 SHA 和补丁构建 arm64、x86_64 Debug APK，两个架构均通过后才创建 PR。
+   从运行页下载 APK 测试，合并 PR 后常规构建才会使用新版本。
+4. 同步分支已存在时不会强推。若分支内容冲突，请先检查现有 PR。
+
+手动升级时，在主仓根目录执行以下命令。先确认子模块没有未保存的修改。如果之前按本地构建步骤应用过补丁，
+可先运行 `git -C Android/MaaFwApp apply -R "$PWD/Android/patches/maafwapp-maalysk.patch"` 撤销该补丁。
+
+```bash
+git submodule update --init Android/MaaFwApp
+git -C Android/MaaFwApp fetch origin main
+git -C Android/MaaFwApp checkout --detach FETCH_HEAD
+python Android/sync_maafwapp.py
+git add Android/MaaFwApp Android/patches/maafwapp-maalysk.patch
+```
+
+确认脚本成功后再提交子模块指针和补丁。其他开发者拉取主仓更新后运行
+`git submodule update --init --recursive` 切换到对应版本。
 
 ## 许可
 

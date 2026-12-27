@@ -1,5 +1,5 @@
 # MaaLYSK 对 MaaFwApp 的最小适配补丁
-# 基线：Aliothmoon/MaaFwApp f29a0b0d5e5ebdc845368f0e98e8104911765c1a (v0.2.2-23)
+# 基线：Aliothmoon/MaaFwApp ef25bedca10785e446d8c2d891390f23d6019df6
 # 1) 允许 profile 声明竖屏 display.presets（MaaLYSK 流水线是 720x1280 竖屏）
 # 2) 虚拟屏默认尺寸改为 720x1280
 # 3) 全屏预览只在横屏画面时强制横屏
@@ -21,10 +21,10 @@ index d12de6d..6b63f6d 100644
      const val DPI = 240
  }
 diff --git a/app/src/main/java/com/aliothmoon/maafw/ui/tasks/TasksPreviewSection.kt b/app/src/main/java/com/aliothmoon/maafw/ui/tasks/TasksPreviewSection.kt
-index 719efdd..e7f1aeb 100644
+index 67fa875..b1005e5 100644
 --- a/app/src/main/java/com/aliothmoon/maafw/ui/tasks/TasksPreviewSection.kt
 +++ b/app/src/main/java/com/aliothmoon/maafw/ui/tasks/TasksPreviewSection.kt
-@@ -249,10 +249,11 @@ internal fun FullscreenPreview(
+@@ -285,10 +285,11 @@ internal fun FullscreenPreview(
          onDispose { controller?.show(WindowInsetsCompat.Type.systemBars()) }
      }
  
@@ -39,10 +39,10 @@ index 719efdd..e7f1aeb 100644
          }
          onDispose { if (original != null) activity.requestedOrientation = original }
 diff --git a/build-logic/convention/src/main/kotlin/com/aliothmoon/maafw/gradle/AndroidApplicationConventionPlugin.kt b/build-logic/convention/src/main/kotlin/com/aliothmoon/maafw/gradle/AndroidApplicationConventionPlugin.kt
-index 773403d..9e72386 100644
+index 00c0020..f8437e3 100644
 --- a/build-logic/convention/src/main/kotlin/com/aliothmoon/maafw/gradle/AndroidApplicationConventionPlugin.kt
 +++ b/build-logic/convention/src/main/kotlin/com/aliothmoon/maafw/gradle/AndroidApplicationConventionPlugin.kt
-@@ -62,7 +62,11 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
+@@ -68,7 +68,11 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
              android.defaultConfig {
                  applicationId = maafwApplicationId()
                  targetSdk = TARGET_SDK
@@ -56,10 +56,10 @@ index 773403d..9e72386 100644
                  versionName = pinnedVersionName ?: gitVersionName()
  
 diff --git a/build-logic/convention/src/main/kotlin/com/aliothmoon/maafw/gradle/BuildProfile.kt b/build-logic/convention/src/main/kotlin/com/aliothmoon/maafw/gradle/BuildProfile.kt
-index 7704259..91cf99b 100644
+index 765472d..41e22f5 100644
 --- a/build-logic/convention/src/main/kotlin/com/aliothmoon/maafw/gradle/BuildProfile.kt
 +++ b/build-logic/convention/src/main/kotlin/com/aliothmoon/maafw/gradle/BuildProfile.kt
-@@ -205,7 +205,8 @@ private fun Map<*, *>.toResolutionPreset(): ResolutionPresetSpec {
+@@ -224,7 +224,8 @@ private fun Map<*, *>.toResolutionPreset(): ResolutionPresetSpec {
      val width = int("width")
      val height = int("height")
      val dpi = int("dpi")

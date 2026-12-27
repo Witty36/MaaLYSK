@@ -1,0 +1,118 @@
+name: Sync MaaFwApp
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-maafwapp
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+      old: ${{ steps.sync.outputs.old }}
+      new: ${{ steps.sync.outputs.new }}
+    steps:
+      - name: Require the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
+            echo "::error::请从默认分支 $DEFAULT_BRANCH 运行同步"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Check MaaFramework minimum and refresh patch
+        id: sync
+        run: |
+          old=$(git rev-parse HEAD:Android/MaaFwApp)
+          git submodule update --init --depth=1 -- Android/MaaFwApp
+          git -C Android/MaaFwApp fetch --no-tags --depth=1 origin main
+          git -C Android/MaaFwApp checkout --detach FETCH_HEAD
+          new=$(git -C Android/MaaFwApp rev-parse HEAD)
+          python Android/sync_maafwapp.py
+          if [[ "$old" == "$new" ]]; then
+            echo "MaaFwApp 已是最新版本 $new，跳过构建和 PR。" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "old=$old" >> "$GITHUB_OUTPUT"
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+          echo "[查看上游改动](https://github.com/Aliothmoon/MaaFwApp/compare/$old...$new)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: steps.sync.outputs.changed == 'true'
+        with:
+          name: maafwapp-candidate
+          path: Android/patches/maafwapp-maalysk.patch
+          if-no-files-found: error
+          retention-days: 7
+
+  build:
+    needs: prepare
+    if: needs.prepare.outputs.changed == 'true'
+    uses: ./.github/workflows/android.yml
+    with:
+      assemble: debug
+      sync_ref: ${{ needs.prepare.outputs.new }}
+
+  pull-request:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: maafwapp-candidate
+          path: Android/patches
+      - name: Create pull request for verified revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OLD: ${{ needs.prepare.outputs.old }}
+          NEW: ${{ needs.prepare.outputs.new }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:Android/MaaFwApp)" = "$OLD"
+          grep -Fq "Aliothmoon/MaaFwApp $NEW" Android/patches/maafwapp-maalysk.patch
+          base="$GITHUB_REF_NAME"
+          branch="sync/maafwapp-$NEW"
+          title="chore(android): sync MaaFwApp to ${NEW:0:12}"
+          git fetch --no-tags origin "refs/heads/$base"
+          if [[ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]]; then
+            echo "::error::构建期间默认分支已更新，请重新运行同步"
+            exit 1
+          fi
+          # 写权限任务只登记已验证的 gitlink，不下载或运行上游代码。
+          git update-index --cacheinfo "160000,$NEW,Android/MaaFwApp"
+          git add -- Android/patches/maafwapp-maalysk.patch
+          if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null; then
+            git fetch --no-tags origin "refs/heads/$branch"
+            if ! git diff --cached --quiet FETCH_HEAD; then
+              echo "::error::同名分支已有其他改动，未覆盖。请检查 $branch"
+              exit 1
+            fi
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "$title"
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          url=$(gh pr list --head "$branch" --base "$base" --state open --json url --jq '.[0].url // empty')
+          if [[ -z "$url" ]]; then
+            url=$(gh pr create --head "$branch" --base "$base" --title "$title" --body "[MaaFwApp 上游改动](https://github.com/Aliothmoon/MaaFwApp/compare/$OLD...$NEW)
+
+          arm64 和 x86_64 Debug APK 已通过构建和打包校验。[下载测试包]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)")
+          fi
+          echo "同步 PR：$url" >> "$GITHUB_STEP_SUMMARY"
