@@ -28,7 +28,7 @@
 					"name": "No",
 					"pipeline_override": {
 						"选择思念升级男主": {
-							"enable": false
+							"enabled": false
 						}
 					}
 				},
@@ -36,7 +36,7 @@
 					"name": "Yes",
 					"pipeline_override": {
 						"选择思念升级男主": {
-							"enable": true
+							"enabled": true
 						}
 					},
 					"option": ["思念升级男主"]
@@ -95,7 +95,7 @@
 					"name": "Yes",
 					"pipeline_override": {
 						"进入补签点点": {
-							"enable": true
+							"enabled": true
 						}
 					}
 				},
@@ -103,7 +103,7 @@
 					"name": "No",
 					"pipeline_override": {
 						"进入补签点点": {
-							"enable": false
+							"enabled": false
 						}
 					}
 				}
