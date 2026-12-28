@@ -71,5 +71,5 @@ app:
   # 只收 png / webp，且要落在上面的 include 白名单里
   icon: .build/payload/resource/base/image/logo.png
 
-# 不写 update.mirrorchyanRid：Android 没有 MirrorChyan 渠道，
-# 应用内更新走 PI 的 github 字段（GitHub Releases）。
+update:
+  mirrorchyanRid: MaaLYSK

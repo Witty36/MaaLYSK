@@ -165,8 +165,9 @@ MaaFwApp 的包名固定为 `com.aliothmoon.maafw.` + `app.id`，本配方是
 不同。首次切换需要卸载旧 App；两者可以并存，但应用内更新只认新包。
 CI 预览包是 `com.aliothmoon.maafw.maalysk.ci`，可以和正式包同时安装。
 
-应用内更新走 PI 的 `github` 字段（GitHub Releases），并按资产名里的 ABI 标记选包；
-Android 目前没有 MirrorChyan 渠道，所以配方里没有 `update.mirrorchyanRid`。
+应用内更新支持 GitHub Releases 和 Mirror 酱。GitHub 更新读取 PI 的 `github` 字段，
+按资产名里的 ABI 标记选包。Mirror 酱更新从 `profile.yaml` 读取 `update.mirrorchyanRid: MaaLYSK`，
+按 `os=android` 和设备架构查询 APK。
 
 ## 更新 MaaFwApp
 

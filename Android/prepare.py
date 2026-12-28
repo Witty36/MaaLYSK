@@ -84,7 +84,7 @@ def android_interface(source: dict, version: str) -> dict:
     interface = copy.deepcopy(source)
     interface["version"] = validate_version(version)
 
-    # Android 没有 MirrorChyan 渠道；留着会让应用内更新去查桌面资源流。
+    # Android 从 profile.yaml 读取 Mirror 酱 RID，打包时移除桌面端更新配置。
     interface.pop("mirrorchyan_rid", None)
     interface.pop("mirrorchyan_multiplatform", None)
 
