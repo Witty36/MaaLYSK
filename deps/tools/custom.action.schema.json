@@ -8,7 +8,8 @@
         "NodeOverride",
         "ResetCount",
         "SubTask",
-        "OcrReport"
+        "OcrReport",
+        "SmartBounty"
       ]
     }
   },
@@ -27,6 +28,9 @@
     },
     {
       "$ref": "#/$defs/OcrReport"
+    },
+    {
+      "$ref": "#/$defs/SmartBounty"
     }
   ],
   "$defs": {
@@ -206,6 +210,35 @@
           "unevaluatedProperties": false
         }
       }
+    },
+    "SmartBounty": {
+      "properties": {
+        "custom_action": {
+          "const": "SmartBounty",
+          "description": "根据结晶库存选择目标，或识别已三星的最高关卡。"
+        },
+        "custom_action_param": {
+          "type": "object",
+          "properties": {
+            "阶段": {
+              "enum": [
+                "库存",
+                "三星"
+              ],
+              "type": "string",
+              "description": "库存阶段选择目标，三星阶段选择关卡。"
+            }
+          },
+          "required": [
+            "阶段"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "custom_action",
+        "custom_action_param"
+      ]
     }
   }
 }

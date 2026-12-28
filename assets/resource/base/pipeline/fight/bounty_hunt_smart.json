@@ -1,0 +1,376 @@
+{
+	"智能零点追踪": {
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"next": ["智能追踪打开个人页", "[JumpBack]导航回主页面"]
+	},
+	"智能追踪打开个人页": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["mainmap/主页面识别.png"],
+				"roi": [20, 56, 49, 35]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 1200,
+		"next": ["智能追踪打开背包"]
+	},
+	"智能追踪打开背包": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["switch_account/设置.png"],
+				"roi": [590, 1188, 48, 48]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [547, 1204, 13, 14]
+			}
+		},
+		"post_delay": 1200,
+		"next": ["智能追踪强化页"]
+	},
+	"智能追踪强化页": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["强化"],
+				"roi": [480, 135, 160, 70]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 1200,
+		"next": ["智能追踪读取库存"]
+	},
+	"智能追踪读取库存": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["结晶"],
+				"roi": [65, 220, 590, 995]
+			}
+		},
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "SmartBounty",
+				"custom_action_param": {
+					"阶段": "库存"
+				}
+			}
+		},
+		"next": ["智能追踪选择目标"]
+	},
+	"智能追踪库存标签": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["结晶"],
+				"roi": [70, 205, 585, 995]
+			}
+		}
+	},
+	"智能追踪库存数字": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["^[0-9,.万KkMm]+$"],
+				"roi": [134, 304, 70, 24],
+				"only_rec": true
+			}
+		}
+	},
+	"智能追踪选择目标": {
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"next": [
+			"智能追踪_黑礼帽",
+			"智能追踪_莱蒙",
+			"智能追踪_呼呼",
+			"[JumpBack]点击零点追踪",
+			"[JumpBack]点击作战",
+			"[JumpBack]返回上一级页面",
+			"[JumpBack]导航回主页面"
+		]
+	},
+	"智能追踪_黑礼帽": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["fight/bounty_hunt/黑礼帽.png"],
+				"roi": [306, 502, 332, 344]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"next": ["智能追踪关卡地图"],
+		"enabled": false,
+		"focus": {
+			"Node.Action.Succeeded": "进入零点追踪黑礼帽"
+		}
+	},
+	"智能追踪_莱蒙": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["fight/bounty_hunt/莱蒙.png"],
+				"roi": [44, 703, 284, 378]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"next": ["智能追踪关卡地图"],
+		"enabled": false,
+		"focus": {
+			"Node.Action.Succeeded": "进入零点追踪莱蒙"
+		}
+	},
+	"智能追踪_呼呼": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["fight/bounty_hunt/呼呼.png"],
+				"roi": [351, 833, 359, 345]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"next": ["智能追踪关卡地图"],
+		"enabled": false,
+		"focus": {
+			"Node.Action.Succeeded": "进入零点追踪呼呼"
+		}
+	},
+	"智能追踪关卡地图": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["获得"],
+				"roi": [221, 873, 280, 163]
+			}
+		},
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "SmartBounty",
+				"custom_action_param": {
+					"阶段": "三星"
+				}
+			}
+		},
+		"pre_delay": 800,
+		"timeout": 3500,
+		"next": [
+			"智能追踪关卡9",
+			"智能追踪关卡8",
+			"智能追踪关卡7",
+			"智能追踪关卡6",
+			"智能追踪关卡5",
+			"智能追踪关卡4",
+			"智能追踪关卡3",
+			"智能追踪关卡2",
+			"智能追踪关卡1"
+		]
+	},
+	"智能追踪关卡9": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["fight/bounty_hunt/关卡9.png"],
+				"roi": [380, 286, 110, 120]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"enabled": false,
+		"focus": {
+			"Node.Action.Succeeded": "选择第9关（三星）"
+		},
+		"next": ["智能追踪选择次数"]
+	},
+	"智能追踪关卡8": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["fight/bounty_hunt/关卡8.png"],
+				"roi": [493, 413, 110, 120]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"enabled": false,
+		"focus": {
+			"Node.Action.Succeeded": "选择第8关（三星）"
+		},
+		"next": ["智能追踪选择次数"]
+	},
+	"智能追踪关卡7": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["fight/bounty_hunt/关卡7.png"],
+				"roi": [408, 564, 110, 120]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"enabled": false,
+		"focus": {
+			"Node.Action.Succeeded": "选择第7关（三星）"
+		},
+		"next": ["智能追踪选择次数"]
+	},
+	"智能追踪关卡6": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["fight/bounty_hunt/关卡6.png"],
+				"roi": [274, 680, 110, 120]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"enabled": false,
+		"focus": {
+			"Node.Action.Succeeded": "选择第6关（三星）"
+		},
+		"next": ["智能追踪选择次数"]
+	},
+	"智能追踪关卡5": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["fight/bounty_hunt/关卡5.png"],
+				"roi": [121, 578, 110, 120]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"enabled": false,
+		"focus": {
+			"Node.Action.Succeeded": "选择第5关（三星）"
+		},
+		"next": ["智能追踪选择次数"]
+	},
+	"智能追踪关卡4": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["fight/bounty_hunt/关卡4.png"],
+				"roi": [256, 462, 110, 120]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"enabled": false,
+		"focus": {
+			"Node.Action.Succeeded": "选择第4关（三星）"
+		},
+		"next": ["智能追踪选择次数"]
+	},
+	"智能追踪关卡3": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["fight/bounty_hunt/关卡3.png"],
+				"roi": [91, 326, 110, 120]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"enabled": false,
+		"focus": {
+			"Node.Action.Succeeded": "选择第3关（三星）"
+		},
+		"next": ["智能追踪选择次数"]
+	},
+	"智能追踪关卡2": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["fight/bounty_hunt/关卡2.png"],
+				"roi": [238, 228, 110, 120]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"enabled": false,
+		"focus": {
+			"Node.Action.Succeeded": "选择第2关（三星）"
+		},
+		"next": ["智能追踪选择次数"]
+	},
+	"智能追踪关卡1": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["fight/bounty_hunt/关卡1.png"],
+				"roi": [140, 137, 110, 120]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"enabled": false,
+		"focus": {
+			"Node.Action.Succeeded": "选择第1关（三星）"
+		},
+		"next": ["智能追踪选择次数"]
+	},
+	"智能追踪选择次数": {
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"timeout": 8000,
+		"next": ["零点自动追击体力耗尽"]
+	}
+}

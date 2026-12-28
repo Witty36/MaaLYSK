@@ -1,6 +1,6 @@
 from importlib import import_module
 
-ACTION_MODULES = ("general", "ocr_report")
+ACTION_MODULES = ("general", "ocr_report", "bounty_hunt")
 
 
 def register_all() -> None:
