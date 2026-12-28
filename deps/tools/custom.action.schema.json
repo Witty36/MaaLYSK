@@ -9,11 +9,32 @@
         "ResetCount",
         "SubTask",
         "OcrReport",
-        "SmartBounty"
+        "SmartBounty",
+        "OrbitCount",
+        "OrbitFloor",
+        "WaveStarPage",
+        "BattleTeamPreview",
+        "BattleTeamSelect",
+        "BattleRosterSelect",
+        "BattleCoreSelect",
+        "BattleTimer",
+        "WeeklySchedule"
       ]
     }
   },
   "anyOf": [
+    {"$ref": "#/$defs/OrbitFloor"},
+    {"$ref": "#/$defs/WaveStarPage"},
+    {"$ref": "#/$defs/BattleTeamPreview"},
+    {"$ref": "#/$defs/BattleTeamSelect"},
+    {"$ref": "#/$defs/BattleRosterSelect"},
+    {"$ref": "#/$defs/BattleCoreSelect"},
+    {
+      "$ref": "#/$defs/BattleTimer"
+    },
+    {
+      "$ref": "#/$defs/WeeklySchedule"
+    },
     {
       "$ref": "#/$defs/DisableNode"
     },
@@ -30,17 +51,69 @@
       "$ref": "#/$defs/OcrReport"
     },
     {
+      "$ref": "#/$defs/OrbitCount"
+    },
+    {
       "$ref": "#/$defs/SmartBounty"
     }
   ],
   "$defs": {
+    "OrbitFloor": {
+      "properties": {
+        "custom_action": {"const": "OrbitFloor", "description": "识别轨道楼层与单双队，选择编队检查流程。"}
+      },
+      "required": ["custom_action"]
+    },
+    "BattleTeamPreview": {
+      "properties": {
+        "custom_action": {"const": "BattleTeamPreview", "description": "记录本次战斗的编队偏好，不执行上阵操作。"}
+      },
+      "required": ["custom_action"]
+    },
+    "BattleTeamSelect": {
+      "properties": {
+        "custom_action": {"const": "BattleTeamSelect", "description": "识别当前队伍的月卡，确认星谱有改善后保存。"}
+      },
+      "required": ["custom_action"]
+    },
+    "BattleRosterSelect": {
+      "properties": {
+        "custom_action": {"const": "BattleRosterSelect", "description": "翻页扫描月卡，计算当前关卡各队的替换方案。"}
+      },
+      "required": ["custom_action"]
+    },
+    "BattleCoreSelect": {
+      "properties": {
+        "custom_action": {"const": "BattleCoreSelect", "description": "估算并比较推荐芯核方案，确认收益后应用。"}
+      },
+      "required": ["custom_action"]
+    },
+    "WaveStarPage": {
+      "properties": {
+        "custom_action": {"const": "WaveStarPage", "description": "读取波动楼层列表的星数，选择下一层补星目标。"}
+      },
+      "required": ["custom_action"]
+    },
+    "BattleTimer": {
+      "properties": {
+        "custom_action": {
+          "const": "BattleTimer",
+          "description": "开始单场计时或在结算时记录耗时，第二半场沿用第一半场计时。"
+        }
+      },
+      "required": ["custom_action"]
+    },
     "RequiredParam": {
       "anyOf": [
         {
-          "required": ["custom_action_param"]
+          "required": [
+            "custom_action_param"
+          ]
         },
         {
-          "required": ["custom_action_param_code"]
+          "required": [
+            "custom_action_param_code"
+          ]
         }
       ]
     },
@@ -52,7 +125,9 @@
           "type": "object"
         }
       },
-      "required": ["custom_action_param"]
+      "required": [
+        "custom_action_param"
+      ]
     },
     "DisableNode": {
       "allOf": [
@@ -73,7 +148,9 @@
               "description": "需要设置为 disable 状态的节点名称"
             }
           },
-          "required": ["node_name"],
+          "required": [
+            "node_name"
+          ],
           "unevaluatedProperties": false
         }
       }
@@ -100,6 +177,99 @@
           }
         }
       }
+    },
+    "WeeklySchedule": {
+      "properties": {
+        "custom_action": {
+          "const": "WeeklySchedule",
+          "description": "按北京时间和配置顺序选择当天开放、已启用且本轮未命中的首个节点。"
+        },
+        "custom_action_param": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "string",
+              "minLength": 1,
+              "description": "更新该节点的 next，默认当前节点"
+            },
+            "gate": {
+              "type": "string",
+              "minLength": 1,
+              "description": "仅有可用候选时启用的入口节点"
+            },
+            "reset_hour": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 23,
+              "default": 5,
+              "description": "北京时间换日小时"
+            },
+            "report_label": {
+              "type": "string",
+              "minLength": 1,
+              "description": "首次调度时输出当天已启用且排期开放的候选列表"
+            },
+            "schedule": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "node": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "候选 Pipeline 节点名。跳过已禁用或本轮已命中的节点。"
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "日志显示名称，默认使用节点名"
+                  },
+                  "days": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 7
+                    },
+                    "description": "周一至周日对应 1 至 7",
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "node",
+                  "days"
+                ],
+                "additionalProperties": false
+              },
+              "description": "按数组顺序匹配。每个分支完成后回到调度节点，可继续选择下一项。"
+            }
+          },
+          "required": [
+            "schedule"
+          ],
+          "additionalProperties": false,
+          "examples": [
+            {
+              "schedule": [
+                {
+                  "node": "周常领取",
+                  "days": [
+                    1,
+                    4
+                  ]
+                }
+              ],
+              "reset_hour": 5
+            }
+          ]
+        }
+      },
+      "required": [
+        "custom_action",
+        "custom_action_param"
+      ]
     },
     "ResetCount": {
       "allOf": [
@@ -210,6 +380,17 @@
           "unevaluatedProperties": false
         }
       }
+    },
+    "OrbitCount": {
+      "properties": {
+        "custom_action": {
+          "const": "OrbitCount",
+          "description": "统计轨道通关层数和连续失败次数，判断是否结束当前轨道。"
+        }
+      },
+      "required": [
+        "custom_action"
+      ]
     },
     "SmartBounty": {
       "properties": {

@@ -1,0 +1,203 @@
+{
+	"option": {
+		"智能编队男主范围": {
+			"type": "select",
+			"label": "上阵男主范围",
+			"default_case": "所有男主都用",
+			"cases": [
+				{
+					"name": "所有男主都用",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"男主范围": "所有男主都用"
+							}
+						}
+					}
+				},
+				{
+					"name": "指定男主",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"男主范围": "指定男主"
+							}
+						}
+					},
+					"option": ["智能编队指定男主"]
+				}
+			]
+		},
+		"智能编队指定男主": {
+			"type": "checkbox",
+			"label": "选择上阵男主",
+			"description": "可多选。当前队伍的男主在勾选范围内时才检查该队的月卡。",
+			"default_case": [],
+			"cases": [
+				{
+					"name": "沈星回",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"沈星回": true
+							}
+						}
+					}
+				},
+				{
+					"name": "黎深",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"黎深": true
+							}
+						}
+					}
+				},
+				{
+					"name": "祁煜",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"祁煜": true
+							}
+						}
+					}
+				},
+				{
+					"name": "秦彻",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"秦彻": true
+							}
+						}
+					}
+				},
+				{
+					"name": "夏以昼",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"夏以昼": true
+							}
+						}
+					}
+				}
+			]
+		},
+		"智能编队_优先成套日卡": {
+			"type": "switch",
+			"label": "优先成套日卡",
+			"default_case": "Yes",
+			"description": "预留选项。当前自动选卡只调整月卡，保留已上阵的日卡组合。",
+			"cases": [
+				{
+					"name": "Yes",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"优先成套日卡": true
+							}
+						}
+					}
+				},
+				{
+					"name": "No",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"优先成套日卡": false
+							}
+						}
+					}
+				}
+			]
+		},
+		"智能编队_优先匹配战场星谱": {
+			"type": "switch",
+			"label": "按星谱换月卡",
+			"default_case": "Yes",
+			"description": "开启后尝试用同级或更高等级的月卡补齐本关星谱。",
+			"cases": [
+				{
+					"name": "Yes",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"优先匹配战场星谱": true
+							}
+						}
+					},
+					"option": ["智能编队_重新编队后推荐芯核"]
+				},
+				{
+					"name": "No",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"优先匹配战场星谱": false
+							}
+						}
+					}
+				}
+			]
+		},
+		"智能编队_失败后重新编队": {
+			"type": "switch",
+			"label": "失败后重新编队",
+			"default_case": "No",
+			"description": "预留选项，失败重试目前沿用轨道现有策略。",
+			"cases": [
+				{
+					"name": "Yes",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"失败后重新编队": true
+							}
+						}
+					}
+				},
+				{
+					"name": "No",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"失败后重新编队": false
+							}
+						}
+					}
+				}
+			]
+		},
+		"智能编队_重新编队后推荐芯核": {
+			"type": "switch",
+			"label": "重新编队后推荐芯核",
+			"default_case": "No",
+			"description": "仅在成功调整思念后比较游戏推荐方案。双队逐队评估，确认收益后才应用。",
+			"cases": [
+				{
+					"name": "Yes",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"重新编队后推荐芯核": true
+							}
+						}
+					}
+				},
+				{
+					"name": "No",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"重新编队后推荐芯核": false
+							}
+						}
+					}
+				}
+			]
+		}
+	}
+}

@@ -1,6 +1,6 @@
 from importlib import import_module
 
-RECO_MODULES = ("general", "comparenum")
+RECO_MODULES = ("general", "comparenum", "battle")
 
 
 def register_all() -> None:

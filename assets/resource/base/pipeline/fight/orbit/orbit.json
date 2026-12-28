@@ -1,0 +1,457 @@
+{
+	"进入深空轨道": {
+		"next": ["进入轨道选择"]
+	},
+	"进入轨道选择": {
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"next": [
+			"选择轨道",
+			"[JumpBack]退出牵绊度提升popop",
+			"[JumpBack]返回轨道选择",
+			"点击轨道入口",
+			"[JumpBack]点击作战",
+			"[JumpBack]返回上一级页面",
+			"[JumpBack]导航回主页面"
+		]
+	},
+	"点击轨道入口": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["深空试炼"],
+				"roi": [90, 484, 300, 135]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 2000,
+		"next": ["选择轨道", "[JumpBack]加载页面等待_竖屏"]
+	},
+	"选择轨道": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["开放轨道"],
+				"roi": [392, 180, 302, 125]
+			}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"next": ["选择开放轨道·稳定", "选择开放轨道·波动"]
+	},
+	"选择开放轨道·稳定": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["开放轨道"],
+				"roi": [392, 180, 302, 125]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"enabled": true,
+		"post_delay": 2000,
+		"focus": {
+			"Node.Action.Succeeded": "选择开放轨道·稳定"
+		},
+		"anchor": {
+			"当前轨道": "确认开放轨道·稳定"
+		},
+		"next": ["确认开放轨道·稳定"]
+	},
+	"轨道切换至稳定": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["切换模式"],
+								"roi": [530, 202, 179, 89]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["波动"],
+								"roi": [465, 77, 103, 72]
+							}
+						}
+					}
+				],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"max_hit": 1,
+		"post_delay": 1800,
+		"next": ["进入开放轨道·稳定", "[JumpBack]加载页面等待_竖屏"]
+	},
+	"确认开放轨道·稳定": {
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"timeout": 16000,
+		"next": [
+			"轨道次数已用尽",
+			"轨道今日未开放",
+			"轨道需要手动处理",
+			"进入开放轨道·稳定",
+			"轨道切换至稳定",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"进入开放轨道·稳定": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["稳定"],
+								"roi": [465, 77, 103, 72]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["试炼关卡", "综合试炼", "未通过"],
+								"roi": [260, 420, 321, 200]
+							}
+						}
+					}
+				],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [504, 728, 28, 28]
+			}
+		},
+		"post_delay": 1800,
+		"next": [
+			"轨道需要手动处理",
+			"轨道返回关卡详情",
+			"轨道思念不足",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"轨道次数已用尽": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["0\\s*[/／]\\s*3", "次数已用完", "次数已达上限"],
+				"roi": [468, 167, 248, 171]
+			}
+		},
+		"focus": {
+			"Node.Recognition.Succeeded": "今日定向轨道次数已用尽"
+		},
+		"next": ["继续定向轨道", "轨道结束"]
+	},
+	"轨道今日未开放": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": [
+					"今日未开放",
+					"暂未开放",
+					"开放时间",
+					"今日未开启"
+				],
+				"roi": [65, 340, 590, 585]
+			}
+		},
+		"focus": {
+			"Node.Recognition.Succeeded": "今日未开放该轨道"
+		},
+		"next": ["继续定向轨道", "轨道结束"]
+	},
+	"轨道需要手动处理": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": [
+					"消耗钻石",
+					"购买次数",
+					"补充次数",
+					"登录失效",
+					"替换已有",
+					"覆盖当前编队"
+				],
+				"roi": [0, 0, 720, 1200]
+			}
+		},
+		"focus": {
+			"Node.Recognition.Succeeded": "轨道出现购买、覆盖编队或登录提示，停止挑战"
+		}
+	},
+	"轨道关卡追击": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["关卡编队", "调整编队"],
+								"roi": [55, 485, 640, 315]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["^追击"],
+								"roi": [340, 1054, 326, 210]
+							}
+						}
+					}
+				],
+				"box_index": 1
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"focus": {
+			"Node.Action.Succeeded": "开始轨道挑战"
+		},
+		"post_delay": 3000,
+		"next": [
+			"轨道需要手动处理",
+			"轨道思念不足",
+			"轨道空队未上阵",
+			"战斗开始计时"
+		],
+		"anchor": {
+			"战斗胜利处理": "轨道战斗胜利",
+			"战斗失败处理": "轨道战斗失败",
+			"战斗换场处理": "轨道等待换场",
+			"战斗下一关回退": "轨道退出本关",
+			"轨道空队复查后": "战斗开始计时"
+		}
+	},
+	"轨道等待换场": {
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"timeout": 60000,
+		"next": [
+			"[JumpBack]退出牵绊度提升popop",
+			"轨道次数已用尽",
+			"轨道今日未开放",
+			"轨道需要手动处理",
+			"轨道返回关卡详情",
+			"轨道思念不足",
+			"返回轨道",
+			"轨道已进入战斗",
+			"[JumpBack]加载页面等待_横屏",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"轨道返回关卡详情": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["关卡编队", "调整编队"],
+				"roi": [55, 485, 640, 315]
+			}
+		},
+		"next": ["轨道需要手动处理", "智能编队配置", "[Anchor]智能编队后续"],
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "OrbitFloor"
+			}
+		},
+		"anchor": {
+			"轨道空队复查后": "轨道关卡追击",
+			"智能编队后续": "轨道编队分流"
+		}
+	},
+	"轨道已进入战斗": {
+		"recognition": {
+			"type": "Or",
+			"param": {
+				"any_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["自动", "手动"],
+								"roi": [690, 0, 522, 96]
+							}
+						}
+					},
+					"战斗页面等待"
+				]
+			}
+		},
+		"next": ["战斗开始计时"]
+	},
+	"返回轨道": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["试炼关卡", "综合试炼", "未通过"],
+				"roi": [260, 420, 321, 200]
+			}
+		},
+		"next": ["[Anchor]当前轨道"]
+	},
+	"轨道战斗胜利": {
+		"focus": {
+			"Node.Action.Succeeded": "轨道战斗胜利"
+		},
+		"anchor": {
+			"轨道结算操作": "轨道胜利结算"
+		},
+		"next": ["轨道检查挑战次数"]
+	},
+	"轨道胜利结算": {
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"next": ["进入下一关战斗", "轨道退出本关"]
+	},
+	"轨道战斗失败": {
+		"focus": {
+			"Node.Action.Succeeded": "轨道战斗失败"
+		},
+		"anchor": {
+			"轨道结算操作": "轨道失败结算"
+		},
+		"next": ["轨道检查挑战次数"]
+	},
+	"轨道失败结算": {
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"next": ["轨道退出本关", "战斗再次挑战"]
+	},
+	"轨道检查挑战次数": {
+		"attach": {
+			"失败": 1,
+			"楼层": 0
+		},
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "OrbitCount"
+			}
+		},
+		"next": ["轨道达到上限", "[Anchor]轨道结算操作"]
+	},
+	"轨道达到上限": {
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"enabled": false,
+		"focus": {
+			"Node.Action.Succeeded": "轨道挑战已达上限"
+		},
+		"next": ["轨道退出结算"]
+	},
+	"轨道退出结算": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["退出"],
+				"roi": [200, 535, 1065, 180]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 2200,
+		"next": ["继续定向轨道", "轨道结束"]
+	},
+	"轨道退出本关": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["退出"],
+				"roi": [200, 535, 1065, 180]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 2200,
+		"next": ["轨道等待换场"],
+		"focus": {
+			"Node.Action.Succeeded": "退出结算，返回轨道"
+		}
+	},
+	"轨道结束": {
+		"focus": {
+			"Node.Action.Succeeded": "轨道挑战结束"
+		}
+	},
+	"轨道编队分流": {
+		"post_delay": 0,
+		"next": [
+			"轨道需要手动处理",
+			"轨道调整编队",
+			"轨道空队未上阵",
+			"轨道关卡追击"
+		]
+	}
+}

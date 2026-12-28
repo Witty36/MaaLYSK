@@ -62,6 +62,8 @@
 		"resource/tasks/DailyTask.json",
 		"resource/tasks/EnergyExhaust.json",
 		"resource/tasks/Fight_BountyHunt.json",
+		"resource/tasks/Fight_Team.json",
+		"resource/tasks/Fight_Orbit.json",
 		"resource/tasks/Fight_XinHe.json",
 		"resource/tasks/WeeklyShopping.json",
 		"resource/tasks/Photo.json",
@@ -120,6 +122,9 @@
 				},
 				{
 					"name": "⚔️零点追踪·智能刷取"
+				},
+				{
+					"name": "🗼深空试炼"
 				},
 				{
 					"name": "⚔️零点追踪豆佬"

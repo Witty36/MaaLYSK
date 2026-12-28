@@ -1,0 +1,129 @@
+{
+	"选择开放轨道·波动": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["开放轨道"],
+				"roi": [392, 180, 302, 125]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"enabled": false,
+		"post_delay": 2000,
+		"focus": {
+			"Node.Action.Succeeded": "选择开放轨道·波动"
+		},
+		"anchor": {
+			"当前轨道": "确认开放轨道·波动"
+		},
+		"next": ["确认开放轨道·波动"]
+	},
+	"轨道切换至波动": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["切换模式"],
+								"roi": [530, 202, 179, 89]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["稳定"],
+								"roi": [465, 77, 103, 72]
+							}
+						}
+					}
+				],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"max_hit": 1,
+		"post_delay": 1800,
+		"next": [
+			"轨道次数已用尽",
+			"轨道今日未开放",
+			"轨道需要手动处理",
+			"波动补星继续读表",
+			"波动补星打开列表",
+			"进入开放轨道·波动",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"确认开放轨道·波动": {
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"timeout": 16000,
+		"next": [
+			"轨道次数已用尽",
+			"轨道今日未开放",
+			"轨道需要手动处理",
+			"波动补星继续读表",
+			"波动补星打开列表",
+			"进入开放轨道·波动",
+			"轨道切换至波动",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"进入开放轨道·波动": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["波动"],
+								"roi": [465, 77, 103, 72]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["试炼关卡", "综合试炼", "未通过"],
+								"roi": [260, 420, 321, 200]
+							}
+						}
+					}
+				],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [504, 728, 28, 28]
+			}
+		},
+		"post_delay": 1800,
+		"next": [
+			"轨道需要手动处理",
+			"轨道返回关卡详情",
+			"轨道思念不足",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	}
+}

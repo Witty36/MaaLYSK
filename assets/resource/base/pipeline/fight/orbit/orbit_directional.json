@@ -1,0 +1,551 @@
+{
+	"进入定向轨道": {
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "WeeklySchedule",
+				"custom_action_param": {
+					"target": "选择轨道",
+					"gate": "开始定向轨道",
+					"reset_hour": 5,
+					"schedule": [
+						{
+							"node": "选择定向轨道_沈星回",
+							"days": [1, 4, 6, 7],
+							"label": "沈星回"
+						},
+						{
+							"node": "选择定向轨道_黎深",
+							"days": [2, 5, 6, 7],
+							"label": "黎深"
+						},
+						{
+							"node": "选择定向轨道_祁煜",
+							"days": [3, 5, 6, 7],
+							"label": "祁煜"
+						},
+						{
+							"node": "选择定向轨道_秦彻",
+							"days": [2, 4, 6, 7],
+							"label": "秦彻"
+						},
+						{
+							"node": "选择定向轨道_夏以昼",
+							"days": [3, 5, 6, 7],
+							"label": "夏以昼"
+						}
+					],
+					"report_label": "开放定向轨道"
+				}
+			}
+		},
+		"next": ["开始定向轨道", "轨道结束"]
+	},
+	"开始定向轨道": {
+		"enabled": false,
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "ResetCount",
+				"custom_action_param": {
+					"nodes": ["轨道战斗胜利", "轨道战斗失败"],
+					"strict": true
+				}
+			}
+		},
+		"next": ["重置定向轨道状态"]
+	},
+	"继续定向轨道": {
+		"enabled": false,
+		"next": ["进入定向轨道"]
+	},
+	"选择定向轨道_沈星回": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["轨道.*光"],
+				"roi": [160, 393, 200, 93]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"enabled": false,
+		"post_delay": 2000,
+		"focus": {
+			"Node.Action.Succeeded": "选择定向轨道·沈星回"
+		},
+		"anchor": {
+			"当前轨道": "确认定向轨道_沈星回"
+		},
+		"next": ["轨道读取剩余次数"]
+	},
+	"确认定向轨道_沈星回": {
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"timeout": 16000,
+		"next": [
+			"轨道次数已用尽",
+			"轨道今日未开放",
+			"轨道需要手动处理",
+			"进入定向轨道_沈星回",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"进入定向轨道_沈星回": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["轨道.*光"],
+								"roi": [480, 115, 235, 94]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["试炼关卡", "综合试炼", "未通过"],
+								"roi": [260, 420, 321, 200]
+							}
+						}
+					}
+				],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [504, 728, 28, 28]
+			}
+		},
+		"post_delay": 1800,
+		"next": [
+			"轨道需要手动处理",
+			"轨道返回关卡详情",
+			"轨道思念不足",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"选择定向轨道_黎深": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["轨道.*冰"],
+				"roi": [429, 563, 205, 95]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"enabled": false,
+		"post_delay": 2000,
+		"focus": {
+			"Node.Action.Succeeded": "选择定向轨道·黎深"
+		},
+		"anchor": {
+			"当前轨道": "确认定向轨道_黎深"
+		},
+		"next": ["轨道读取剩余次数"]
+	},
+	"确认定向轨道_黎深": {
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"timeout": 16000,
+		"next": [
+			"轨道次数已用尽",
+			"轨道今日未开放",
+			"轨道需要手动处理",
+			"进入定向轨道_黎深",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"进入定向轨道_黎深": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["轨道.*冰"],
+								"roi": [480, 115, 235, 94]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["试炼关卡", "综合试炼", "未通过"],
+								"roi": [260, 420, 321, 200]
+							}
+						}
+					}
+				],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [504, 728, 28, 28]
+			}
+		},
+		"post_delay": 1800,
+		"next": [
+			"轨道需要手动处理",
+			"轨道返回关卡详情",
+			"轨道思念不足",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"选择定向轨道_祁煜": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["轨道.*火"],
+				"roi": [160, 750, 200, 101]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"enabled": false,
+		"post_delay": 2000,
+		"focus": {
+			"Node.Action.Succeeded": "选择定向轨道·祁煜"
+		},
+		"anchor": {
+			"当前轨道": "确认定向轨道_祁煜"
+		},
+		"next": ["轨道读取剩余次数"]
+	},
+	"确认定向轨道_祁煜": {
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"timeout": 16000,
+		"next": [
+			"轨道次数已用尽",
+			"轨道今日未开放",
+			"轨道需要手动处理",
+			"进入定向轨道_祁煜",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"进入定向轨道_祁煜": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["轨道.*火"],
+								"roi": [480, 115, 235, 94]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["试炼关卡", "综合试炼", "未通过"],
+								"roi": [260, 420, 321, 200]
+							}
+						}
+					}
+				],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [504, 728, 28, 28]
+			}
+		},
+		"post_delay": 1800,
+		"next": [
+			"轨道需要手动处理",
+			"轨道返回关卡详情",
+			"轨道思念不足",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"选择定向轨道_秦彻": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["轨道.*能量"],
+				"roi": [420, 920, 221, 100]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"enabled": false,
+		"post_delay": 2000,
+		"focus": {
+			"Node.Action.Succeeded": "选择定向轨道·秦彻"
+		},
+		"anchor": {
+			"当前轨道": "确认定向轨道_秦彻"
+		},
+		"next": ["轨道读取剩余次数"]
+	},
+	"确认定向轨道_秦彻": {
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"timeout": 16000,
+		"next": [
+			"轨道次数已用尽",
+			"轨道今日未开放",
+			"轨道需要手动处理",
+			"进入定向轨道_秦彻",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"进入定向轨道_秦彻": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["轨道.*能量"],
+								"roi": [480, 115, 235, 94]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["试炼关卡", "综合试炼", "未通过"],
+								"roi": [260, 420, 321, 200]
+							}
+						}
+					}
+				],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [504, 728, 28, 28]
+			}
+		},
+		"post_delay": 1800,
+		"next": [
+			"轨道需要手动处理",
+			"轨道返回关卡详情",
+			"轨道思念不足",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"选择定向轨道_夏以昼": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["轨道.*引力"],
+				"roi": [150, 1110, 215, 104]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"enabled": false,
+		"post_delay": 2000,
+		"focus": {
+			"Node.Action.Succeeded": "选择定向轨道·夏以昼"
+		},
+		"anchor": {
+			"当前轨道": "确认定向轨道_夏以昼"
+		},
+		"next": ["轨道读取剩余次数"]
+	},
+	"确认定向轨道_夏以昼": {
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"timeout": 16000,
+		"next": [
+			"轨道次数已用尽",
+			"轨道今日未开放",
+			"轨道需要手动处理",
+			"进入定向轨道_夏以昼",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"进入定向轨道_夏以昼": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["轨道.*引力"],
+								"roi": [480, 115, 235, 94]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["试炼关卡", "综合试炼", "未通过"],
+								"roi": [260, 420, 321, 200]
+							}
+						}
+					}
+				],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [504, 728, 28, 28]
+			}
+		},
+		"post_delay": 1800,
+		"next": [
+			"轨道需要手动处理",
+			"轨道返回关卡详情",
+			"轨道思念不足",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"轨道读取剩余次数": {
+		"timeout": 16000,
+		"next": [
+			"轨道次数已用尽",
+			"轨道今日未开放",
+			"轨道需要手动处理",
+			"轨道剩余1次",
+			"轨道剩余2次",
+			"轨道剩余3次",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"轨道剩余1次": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["^1\\s*[/／]\\s*3$"],
+				"roi": [590, 210, 126, 92]
+			}
+		},
+		"anchor": {
+			"定向轨道剩余次数": "轨道剩余1次"
+		},
+		"next": ["[Anchor]当前轨道"]
+	},
+	"轨道剩余2次": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["^2\\s*[/／]\\s*3$"],
+				"roi": [590, 210, 126, 92]
+			}
+		},
+		"anchor": {
+			"定向轨道剩余次数": "轨道剩余2次"
+		},
+		"next": ["[Anchor]当前轨道"]
+	},
+	"轨道剩余3次": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["^3\\s*[/／]\\s*3$"],
+				"roi": [590, 210, 126, 92]
+			}
+		},
+		"anchor": {
+			"定向轨道剩余次数": "轨道剩余3次"
+		},
+		"next": ["[Anchor]当前轨道"]
+	},
+	"返回轨道选择": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["定向"],
+				"roi": [458, 72, 245, 83]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [29, 57, 19, 25]
+			}
+		},
+		"post_delay": 1600
+	},
+	"重置定向轨道状态": {
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "NodeOverride",
+				"custom_action_param": {
+					"继续定向轨道": {
+						"enabled": true
+					},
+					"轨道达到上限": {
+						"enabled": false
+					}
+				}
+			}
+		},
+		"next": ["进入轨道选择"]
+	}
+}

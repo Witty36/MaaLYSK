@@ -1,0 +1,259 @@
+{
+	"波动补星地图": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"roi": [465, 77, 103, 72],
+				"expected": ["波动"]
+			}
+		}
+	},
+	"波动补星列表楼层": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"roi": [492, 361, 214, 451],
+				"expected": ["(?:试炼关卡|综合试炼)\\s*[0-9Oo]{3}", "未通过"]
+			}
+		}
+	},
+	"波动补星打开列表": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					"波动补星地图",
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"roi": [595, 311, 124, 70],
+								"expected": ["跳转层数"]
+							}
+						}
+					}
+				],
+				"box_index": 1
+			}
+		},
+		"enabled": false,
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [653, 316, 36, 25]
+			}
+		},
+		"post_delay": 850,
+		"next": ["波动补星读表", "轨道需要手动处理"]
+	},
+	"波动补星继续读表": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["波动补星地图", "波动补星列表楼层"],
+				"box_index": 0
+			}
+		},
+		"enabled": false,
+		"next": ["波动补星读表"]
+	},
+	"波动补星读表": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["波动补星列表楼层"],
+				"box_index": 0
+			}
+		},
+		"attach": {
+			"回到顶部": true,
+			"上一页楼层": [],
+			"已尝试楼层": [],
+			"已识别楼层": [],
+			"重复页数": 0,
+			"翻页次数": 0
+		},
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "WaveStarPage"
+			}
+		}
+	},
+	"波动补星跳转楼层": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"roi": [492, 366, 131, 443],
+				"expected": ["^$"]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 1250,
+		"next": [
+			"波动补星进入目标楼层",
+			"轨道需要手动处理",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"波动补星地图目标楼层": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"roi": [300, 463, 204, 122],
+				"expected": ["^$"]
+			}
+		}
+	},
+	"波动补星详情楼层": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"roi": [320, 54, 390, 109],
+				"expected": ["^$"]
+			}
+		}
+	},
+	"波动补星进入目标楼层": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["波动补星地图", "波动补星地图目标楼层"],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [504, 728, 28, 28]
+			}
+		},
+		"post_delay": 1800,
+		"focus": {
+			"Node.Action.Succeeded": "进入补星关卡"
+		},
+		"next": [
+			"波动补星核对详情",
+			"轨道需要手动处理",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"波动补星核对详情": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					"波动补星详情楼层",
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"roi": [55, 485, 640, 315],
+								"expected": ["关卡编队", "调整编队"]
+							}
+						}
+					}
+				],
+				"box_index": 0
+			}
+		},
+		"next": ["轨道返回关卡详情"]
+	},
+	"波动补星返回地图": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"roi": [55, 485, 640, 315],
+								"expected": ["关卡编队"]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"roi": [490, 500, 211, 310],
+								"expected": ["调整编队"]
+							}
+						}
+					}
+				],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [29, 57, 19, 25]
+			}
+		},
+		"post_delay": 1700,
+		"next": [
+			"波动补星打开列表",
+			"波动补星继续读表",
+			"轨道需要手动处理",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"波动补星关闭列表": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["波动补星地图", "波动补星列表楼层"],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [653, 316, 36, 25]
+			}
+		}
+	},
+	"波动补星列表向上": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["波动补星列表楼层"],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Swipe",
+			"param": {
+				"begin": [570, 435, 1, 1],
+				"end": [570, 672, 1, 1],
+				"duration": 700
+			}
+		},
+		"post_delay": 700,
+		"next": ["波动补星读表"]
+	},
+	"波动补星列表向下": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["波动补星列表楼层"],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Swipe",
+			"param": {
+				"begin": [570, 743, 1, 1],
+				"end": [570, 610, 1, 1],
+				"duration": 700
+			}
+		},
+		"post_delay": 700,
+		"next": ["波动补星读表"]
+	}
+}

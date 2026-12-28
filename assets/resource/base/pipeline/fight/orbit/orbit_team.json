@@ -1,0 +1,318 @@
+{
+	"轨道楼层标题": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": [".+"],
+				"roi": [320, 54, 390, 109]
+			}
+		}
+	},
+	"轨道楼层数字": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"only_rec": true,
+				"expected": ["[0-9Oo]{3}"],
+				"roi": [391, 86, 73, 43]
+			}
+		}
+	},
+	"轨道第二队标志": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["^(?:TEAM\\s*)?0?2$"],
+				"roi": [69, 759, 130, 268]
+			}
+		}
+	},
+	"轨道调整编队": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["调整编队"],
+				"roi": [490, 500, 211, 310]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 2400,
+		"enabled": true,
+		"next": [
+			"轨道需要手动处理",
+			"轨道仍在详情",
+			"轨道思念不足",
+			"轨道选择第一队",
+			"轨道检查单队"
+		]
+	},
+	"轨道仍在详情": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["关卡编队"],
+								"roi": [60, 500, 270, 295]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["调整编队"],
+								"roi": [490, 500, 211, 310]
+							}
+						}
+					}
+				]
+			}
+		},
+		"focus": {
+			"Node.Recognition.Succeeded": "未打开编队页，停止挑战"
+		}
+	},
+	"轨道编队操作栏": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["一键上阵"],
+				"roi": [95, 1090, 212, 111]
+			}
+		}
+	},
+	"轨道编队空位提示": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["请选择上阵思念"],
+				"roi": [10, 685, 700, 582]
+			}
+		}
+	},
+	"轨道选择第一队": {
+		"enabled": false,
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["轨道编队操作栏"],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [116, 707, 14, 13]
+			}
+		},
+		"post_delay": 1600,
+		"focus": {
+			"Node.Action.Succeeded": "选择第一编队"
+		},
+		"anchor": {
+			"轨道检查下一队": "轨道选择第二队",
+			"智能选卡后续": "轨道选择第二队"
+		},
+		"next": [
+			"轨道需要手动处理",
+			"轨道仍在详情",
+			"轨道思念不足",
+			"轨道空队一键上阵",
+			"智能编队选卡",
+			"[Anchor]轨道检查下一队"
+		]
+	},
+	"轨道检查单队": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["轨道编队操作栏"],
+				"box_index": 0
+			}
+		},
+		"focus": {
+			"Node.Recognition.Succeeded": "检查编队"
+		},
+		"anchor": {
+			"轨道检查下一队": "轨道编队追击",
+			"智能选卡后续": "轨道编队追击"
+		},
+		"next": [
+			"轨道需要手动处理",
+			"轨道仍在详情",
+			"轨道思念不足",
+			"轨道空队一键上阵",
+			"智能编队选卡",
+			"[Anchor]轨道检查下一队"
+		]
+	},
+	"轨道选择第二队": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["轨道编队操作栏"],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [169, 707, 14, 13]
+			}
+		},
+		"post_delay": 1600,
+		"focus": {
+			"Node.Action.Succeeded": "选择第二编队"
+		},
+		"anchor": {
+			"轨道检查下一队": "轨道编队追击",
+			"智能选卡后续": "轨道编队追击"
+		},
+		"next": [
+			"轨道需要手动处理",
+			"轨道仍在详情",
+			"轨道思念不足",
+			"轨道空队一键上阵",
+			"智能编队选卡",
+			"[Anchor]轨道检查下一队"
+		]
+	},
+	"轨道空队一键上阵": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["轨道编队空位提示", "轨道编队操作栏"],
+				"box_index": 1
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 2600,
+		"focus": {
+			"Node.Action.Succeeded": "空队一键上阵"
+		},
+		"next": [
+			"轨道需要手动处理",
+			"轨道仍在详情",
+			"轨道思念不足",
+			"轨道补队后复查",
+			"[Anchor]轨道检查下一队"
+		]
+	},
+	"轨道编队追击": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					"轨道编队操作栏",
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["^追击"],
+								"roi": [340, 1054, 326, 210]
+							}
+						}
+					}
+				],
+				"box_index": 1
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 3000,
+		"anchor": {
+			"战斗胜利处理": "轨道战斗胜利",
+			"战斗失败处理": "轨道战斗失败",
+			"战斗换场处理": "轨道等待换场",
+			"战斗下一关回退": "轨道退出本关",
+			"轨道空队复查后": "战斗开始计时"
+		},
+		"focus": {
+			"Node.Action.Succeeded": "开始轨道挑战"
+		},
+		"next": [
+			"轨道需要手动处理",
+			"轨道思念不足",
+			"轨道空队未上阵",
+			"战斗开始计时"
+		]
+	},
+	"轨道空队未上阵": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["轨道编队空位提示"],
+				"box_index": 0
+			}
+		},
+		"post_delay": 800,
+		"next": [
+			"轨道需要手动处理",
+			"轨道确认空队",
+			"轨道思念不足",
+			"[Anchor]轨道空队复查后"
+		]
+	},
+	"轨道确认空队": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["轨道编队空位提示"],
+				"box_index": 0
+			}
+		},
+		"focus": {
+			"Node.Recognition.Succeeded": "当前队仍为空，结束当前轨道"
+		},
+		"next": ["继续定向轨道", "轨道结束"]
+	},
+	"轨道思念不足": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": [
+					"(?:可用|可上阵|上阵的?)?思念(?:数量)?不足",
+					"没有可上阵的?思念",
+					"无可上阵的?思念",
+					"无法上阵思念",
+					"队伍不完整.*无法(?:出战|追击)",
+					"请先上阵思念",
+					"未上阵思念.*无法(?:出战|追击)"
+				],
+				"roi": [0, 245, 720, 970]
+			}
+		},
+		"focus": {
+			"Node.Recognition.Succeeded": "思念不足，结束当前轨道"
+		},
+		"next": ["继续定向轨道", "轨道结束"]
+	},
+	"轨道补队后复查": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["轨道编队空位提示"],
+				"box_index": 0
+			}
+		},
+		"post_delay": 900,
+		"next": [
+			"轨道需要手动处理",
+			"轨道确认空队",
+			"轨道思念不足",
+			"[Anchor]轨道检查下一队"
+		]
+	}
+}

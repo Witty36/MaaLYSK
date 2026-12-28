@@ -92,6 +92,18 @@
         {
             "if": {
                 "properties": {
+                    "custom_recognition": {"enum": ["BattleLandscape", "BattleManual", "BattleTimeout"]}
+                },
+                "required": ["custom_recognition"]
+            },
+            "then": {
+                "description": "BattleLandscape 检查横屏，BattleManual 检查手动高亮，BattleTimeout 检查本场累计时间。",
+                "properties": {"custom_recognition_param": {"type": "object", "maxProperties": 0}}
+            }
+        },
+        {
+            "if": {
+                "properties": {
                     "custom_recognition": {
                         "const": "ExampleRecognition"
                     }

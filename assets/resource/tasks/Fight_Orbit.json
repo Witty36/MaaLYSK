@@ -1,0 +1,311 @@
+{
+	"task": [
+		{
+			"name": "🗼深空试炼",
+			"entry": "进入深空轨道",
+			"default_check": false,
+			"option": ["轨道类型", "轨道挑战限制"],
+			"description": "开放轨道可选稳定或波动，从当前进度持续挑战。定向轨道按北京时间每日 5 点换日，只打已勾选且当日开放的男主，通关次数以游戏为准。"
+		}
+	],
+	"option": {
+		"轨道类型": {
+			"type": "select",
+			"label": "轨道类型",
+			"default_case": "开放轨道",
+			"cases": [
+				{
+					"name": "开放轨道",
+					"pipeline_override": {
+						"进入深空轨道": {
+							"next": ["进入轨道选择"]
+						}
+					},
+					"option": ["开放轨道模式", "开放轨道编队方式"]
+				},
+				{
+					"name": "定向轨道",
+					"pipeline_override": {
+						"进入深空轨道": {
+							"next": ["进入定向轨道"]
+						}
+					},
+					"option": ["定向轨道男主", "定向轨道编队方式"]
+				}
+			]
+		},
+		"开放轨道模式": {
+			"type": "select",
+			"label": "选择开放轨道模式",
+			"default_case": "稳定",
+			"cases": [
+				{
+					"name": "稳定",
+					"pipeline_override": {
+						"选择开放轨道·稳定": {
+							"enabled": true
+						},
+						"选择开放轨道·波动": {
+							"enabled": false
+						}
+					}
+				},
+				{
+					"name": "波动",
+					"pipeline_override": {
+						"选择开放轨道·稳定": {
+							"enabled": false
+						},
+						"选择开放轨道·波动": {
+							"enabled": true
+						}
+					},
+					"option": ["波动轨道玩法"]
+				}
+			]
+		},
+		"定向轨道男主": {
+			"type": "checkbox",
+			"label": "选择定向轨道男主",
+			"default_case": ["沈星回", "黎深", "祁煜", "秦彻", "夏以昼"],
+			"cases": [
+				{
+					"name": "沈星回",
+					"pipeline_override": {
+						"选择定向轨道_沈星回": {
+							"enabled": true
+						}
+					}
+				},
+				{
+					"name": "黎深",
+					"pipeline_override": {
+						"选择定向轨道_黎深": {
+							"enabled": true
+						}
+					}
+				},
+				{
+					"name": "祁煜",
+					"pipeline_override": {
+						"选择定向轨道_祁煜": {
+							"enabled": true
+						}
+					}
+				},
+				{
+					"name": "秦彻",
+					"pipeline_override": {
+						"选择定向轨道_秦彻": {
+							"enabled": true
+						}
+					}
+				},
+				{
+					"name": "夏以昼",
+					"pipeline_override": {
+						"选择定向轨道_夏以昼": {
+							"enabled": true
+						}
+					}
+				}
+			]
+		},
+		"轨道挑战限制": {
+			"type": "input",
+			"inputs": [
+				{
+					"name": "连续失败上限",
+					"default": "1",
+					"pipeline_type": "int",
+					"verify": "^[1-9][0-9]?$"
+				}
+			],
+			"pipeline_override": {
+				"轨道检查挑战次数": {
+					"attach": {
+						"失败": "{连续失败上限}"
+					}
+				}
+			}
+		},
+		"开放轨道编队方式": {
+			"type": "select",
+			"label": "编队方式",
+			"default_case": "空队一键上阵",
+			"description": "空队一键上阵只补空队。智能编队检查已有队伍的月卡，定向仅检查轨道对应男主。",
+			"cases": [
+				{
+					"name": "空队一键上阵",
+					"pipeline_override": {
+						"轨道调整编队": {
+							"enabled": true
+						},
+						"轨道空队一键上阵": {
+							"enabled": true
+						},
+						"智能编队配置": {
+							"enabled": false
+						},
+						"智能编队选卡": {
+							"enabled": false
+						},
+						"智能编队比较芯核": {
+							"enabled": false
+						}
+					}
+				},
+				{
+					"name": "智能编队",
+					"pipeline_override": {
+						"轨道调整编队": {
+							"enabled": true
+						},
+						"轨道空队一键上阵": {
+							"enabled": false
+						},
+						"智能编队配置": {
+							"enabled": true,
+							"attach": {
+								"男主范围": "所有男主都用"
+							}
+						},
+						"智能编队选卡": {
+							"enabled": true
+						},
+						"智能编队比较芯核": {
+							"enabled": false
+						}
+					},
+					"option": ["智能编队男主范围", "智能编队_优先匹配战场星谱"]
+				},
+				{
+					"name": "保留现有编队",
+					"pipeline_override": {
+						"轨道调整编队": {
+							"enabled": false
+						},
+						"轨道空队一键上阵": {
+							"enabled": false
+						},
+						"智能编队配置": {
+							"enabled": false
+						},
+						"智能编队选卡": {
+							"enabled": false
+						},
+						"智能编队比较芯核": {
+							"enabled": false
+						}
+					}
+				}
+			]
+		},
+		"定向轨道编队方式": {
+			"type": "select",
+			"label": "编队方式",
+			"default_case": "空队一键上阵",
+			"description": "空队一键上阵只补空队。智能编队检查已有队伍的月卡，定向仅检查轨道对应男主。",
+			"cases": [
+				{
+					"name": "空队一键上阵",
+					"pipeline_override": {
+						"轨道调整编队": {
+							"enabled": true
+						},
+						"轨道空队一键上阵": {
+							"enabled": true
+						},
+						"智能编队配置": {
+							"enabled": false
+						},
+						"智能编队选卡": {
+							"enabled": false
+						},
+						"智能编队比较芯核": {
+							"enabled": false
+						}
+					}
+				},
+				{
+					"name": "智能编队",
+					"pipeline_override": {
+						"轨道调整编队": {
+							"enabled": true
+						},
+						"轨道空队一键上阵": {
+							"enabled": false
+						},
+						"智能编队配置": {
+							"enabled": true,
+							"attach": {
+								"男主范围": "任务限定"
+							}
+						},
+						"智能编队选卡": {
+							"enabled": true
+						},
+						"智能编队比较芯核": {
+							"enabled": false
+						}
+					},
+					"option": ["智能编队_优先匹配战场星谱"]
+				},
+				{
+					"name": "保留现有编队",
+					"pipeline_override": {
+						"轨道调整编队": {
+							"enabled": false
+						},
+						"轨道空队一键上阵": {
+							"enabled": false
+						},
+						"智能编队配置": {
+							"enabled": false
+						},
+						"智能编队选卡": {
+							"enabled": false
+						},
+						"智能编队比较芯核": {
+							"enabled": false
+						}
+					}
+				}
+			]
+		},
+		"波动轨道玩法": {
+			"type": "select",
+			"label": "波动轨道玩法",
+			"default_case": "继续挑战",
+			"cases": [
+				{
+					"name": "继续挑战"
+				},
+				{
+					"name": "补星",
+					"description": "扫描楼层列表，只挑战已通关但只有 1～2 星的楼层。每层本次最多挑战一次，连续失败上限仍生效。",
+					"pipeline_override": {
+						"波动补星打开列表": {
+							"enabled": true
+						},
+						"波动补星继续读表": {
+							"enabled": true
+						},
+						"轨道等待换场": {
+							"next": [
+								"轨道需要手动处理",
+								"波动补星打开列表",
+								"波动补星继续读表",
+								"波动补星返回地图",
+								"[JumpBack]加载页面等待_竖屏"
+							]
+						},
+						"进入开放轨道·波动": {
+							"enabled": false
+						}
+					}
+				}
+			]
+		}
+	}
+}

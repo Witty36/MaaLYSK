@@ -13,41 +13,20 @@
 		},
 		"focus": "战斗准备开始",
 		"pre_delay": 1000,
-		"post_delay": 20000,
+		"post_delay": 3000,
 		"timeout": 50000,
-		"next": [
-			"退出战斗_胜利",
-			"退出战斗_失败",
-			"[JumpBack]加载页面等待_横屏",
-			"[JumpBack]加载页面等待_竖屏",
-			"[JumpBack]战斗空白处跳过",
-			"[JumpBack]战斗页面等待"
-		]
+		"next": ["战斗开始计时"],
+		"anchor": {
+			"战斗胜利处理": "退出战斗_胜利",
+			"战斗失败处理": "退出战斗_失败"
+		}
 	},
 	"退出战斗_胜利": {
 		"recognition": {
-			"type": "And",
+			"type": "OCR",
 			"param": {
-				"all_of": [
-					{
-						"recognition": {
-							"type": "OCR",
-							"param": {
-								"expected": ["退出"],
-								"roi": [299, 530, 540, 181]
-							}
-						}
-					},
-					{
-						"recognition": {
-							"type": "OCR",
-							"param": {
-								"expected": ["胜利"],
-								"roi": [190, 72, 540, 284]
-							}
-						}
-					}
-				]
+				"expected": ["退出"],
+				"roi": [200, 535, 1065, 180]
 			}
 		},
 		"action": {
@@ -60,28 +39,10 @@
 	},
 	"退出战斗_失败": {
 		"recognition": {
-			"type": "And",
+			"type": "OCR",
 			"param": {
-				"all_of": [
-					{
-						"recognition": {
-							"type": "OCR",
-							"param": {
-								"expected": ["退出"],
-								"roi": [299, 530, 540, 181]
-							}
-						}
-					},
-					{
-						"recognition": {
-							"type": "OCR",
-							"param": {
-								"expected": ["失败"],
-								"roi": [190, 72, 540, 284]
-							}
-						}
-					}
-				]
+				"expected": ["退出"],
+				"roi": [200, 535, 1065, 180]
 			}
 		},
 		"action": {
@@ -110,10 +71,34 @@
 	},
 	"战斗页面等待": {
 		"recognition": {
-			"type": "OCR",
+			"type": "Or",
 			"param": {
-				"expected": ["自动"],
-				"roi": [1048, 0, 132, 97]
+				"any_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["自动", "手动"],
+								"roi": [1050, 0, 190, 90]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "TemplateMatch",
+							"param": {
+								"template": [
+									"fight/pursue/已在自动状态1.png",
+									"fight/pursue/已在自动状态2.png",
+									"fight/pursue/不在自动状态1.png",
+									"fight/pursue/不在自动状态2.png"
+								],
+								"threshold": 0.9,
+								"roi": [1060, 0, 176, 90]
+							}
+						}
+					}
+				]
 			}
 		},
 		"post_delay": 5000
@@ -123,49 +108,41 @@
 			"type": "OCR",
 			"param": {
 				"expected": ["下一关"],
-				"roi": [652, 564, 398, 152]
+				"roi": [280, 549, 990, 165]
 			}
 		},
 		"action": {
 			"type": "Click",
 			"param": {}
-		}
+		},
+		"post_delay": 2400,
+		"next": ["战斗确认下一关"],
+		"max_hit": 4
 	},
 	"切换到自动战斗": {
 		"recognition": {
 			"type": "And",
 			"param": {
 				"all_of": [
+					"战斗页面等待",
 					{
 						"recognition": {
-							"type": "OCR",
+							"type": "Custom",
 							"param": {
-								"expected": ["自动"],
-								"roi": [1048, 0, 132, 97]
-							}
-						}
-					},
-					{
-						"recognition": {
-							"type": "TemplateMatch",
-							"param": {
-								"template": [
-									"fight/pursue/不在自动状态1.png",
-									"fight/pursue/不在自动状态2.png"
-								],
-								"roi": [1084, 5, 147, 100],
-								"threshold": 0.85
+								"custom_recognition": "BattleManual"
 							}
 						}
 					}
 				],
-				"box_index": 0
+				"box_index": 1
 			}
 		},
 		"action": {
 			"type": "Click",
 			"param": {}
-		}
+		},
+		"post_delay": 1500,
+		"focus": "检测到手动，切换自动战斗"
 	},
 	"退出战斗追击页面": {
 		"recognition": {
@@ -181,5 +158,231 @@
 				"target": [27, 63, 13, 16]
 			}
 		}
+	},
+	"战斗机制说明关闭": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "Custom",
+							"param": {
+								"custom_recognition": "BattleLandscape"
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": [
+									"请保护该装置",
+									"磁场内放置",
+									"击杀狂化",
+									"空间波动"
+								],
+								"roi": [300, 160, 680, 380]
+							}
+						}
+					}
+				],
+				"box_index": 1
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [191, 608, 22, 27]
+			}
+		},
+		"post_delay": 1000,
+		"focus": "关闭战斗机制说明"
+	},
+	"战斗开始计时": {
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "BattleTimer"
+			}
+		},
+		"next": ["战斗等待结果"]
+	},
+	"战斗等待结果": {
+		"timeout": 420000,
+		"next": [
+			"战斗前往第二半场",
+			"战斗胜利识别",
+			"战斗失败识别",
+			"战斗超时",
+			"[JumpBack]战斗空白处跳过",
+			"[JumpBack]战斗机制说明关闭",
+			"[JumpBack]切换到自动战斗",
+			"[JumpBack]战斗页面等待",
+			"[JumpBack]加载页面等待_横屏",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"战斗超时": {
+		"recognition": {
+			"type": "Custom",
+			"param": {
+				"custom_recognition": "BattleTimeout"
+			}
+		},
+		"attach": {
+			"超时秒数": 360,
+			"开始时间": 0
+		},
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "BattleTimer"
+			}
+		},
+		"focus": "等待超时，未确认游戏结算，停止本次任务"
+	},
+	"战斗前往第二半场": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["前往\\s*0?2"],
+				"roi": [380, 540, 885, 177]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"focus": "前往第二半场",
+		"post_delay": 2500,
+		"next": ["战斗等待换场"]
+	},
+	"战斗等待换场": {
+		"timeout": 60000,
+		"next": [
+			"战斗第二半场开始",
+			"战斗超时",
+			"[JumpBack]战斗空白处跳过",
+			"[JumpBack]战斗机制说明关闭",
+			"[JumpBack]加载页面等待_横屏",
+			"[JumpBack]加载页面等待_竖屏"
+		]
+	},
+	"战斗第二半场开始": {
+		"recognition": {
+			"type": "Or",
+			"param": {
+				"any_of": ["战斗页面等待"]
+			}
+		},
+		"focus": "第二半场开始",
+		"next": ["战斗等待结果"]
+	},
+	"战斗胜利识别": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": [
+									"胜利",
+									"V\\s*I\\s*C\\s*T\\s*O\\s*R\\s*Y",
+									"首次通关"
+								],
+								"roi": [134, 64, 720, 307]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["退出", "下一关", "再次挑战"],
+								"roi": [240, 549, 1036, 165]
+							}
+						}
+					}
+				],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "BattleTimer"
+			}
+		},
+		"next": ["[Anchor]战斗胜利处理"]
+	},
+	"战斗失败识别": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": [
+									"失败",
+									"D\\s*E\\s*F\\s*E\\s*A\\s*T"
+								],
+								"roi": [134, 64, 720, 307]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["退出", "下一关", "再次挑战"],
+								"roi": [240, 549, 1036, 165]
+							}
+						}
+					}
+				],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "BattleTimer"
+			}
+		},
+		"next": ["[Anchor]战斗失败处理"]
+	},
+	"战斗确认下一关": {
+		"next": ["进入下一关战斗", "战斗下一关未切换", "[Anchor]战斗换场处理"]
+	},
+	"战斗下一关未切换": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["下一关"],
+				"roi": [280, 549, 990, 165]
+			}
+		},
+		"focus": "下一关未切换，退出后重新进入",
+		"next": ["[Anchor]战斗下一关回退"]
+	},
+	"战斗再次挑战": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["再次挑战"],
+				"roi": [280, 549, 990, 165]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 2400,
+		"next": ["[Anchor]战斗换场处理"]
 	}
 }

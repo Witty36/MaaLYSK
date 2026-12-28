@@ -1,0 +1,82 @@
+{
+	"智能编队配置": {
+		"enabled": false,
+		"attach": {
+			"限定男主": "",
+			"男主范围": "所有男主都用",
+			"沈星回": false,
+			"黎深": false,
+			"祁煜": false,
+			"秦彻": false,
+			"夏以昼": false,
+			"优先成套日卡": true,
+			"优先匹配战场星谱": true,
+			"失败后重新编队": false,
+			"重新编队后推荐芯核": false
+		},
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "BattleTeamPreview"
+			}
+		},
+		"post_delay": 0,
+		"next": ["[Anchor]智能编队后续"]
+	},
+	"智能编队选卡": {
+		"enabled": false,
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["智能编队面板"]
+			}
+		},
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "BattleRosterSelect"
+			}
+		},
+		"next": ["智能编队比较芯核", "[Anchor]智能选卡后续"]
+	},
+	"智能编队比较芯核": {
+		"enabled": false,
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["智能编队面板"]
+			}
+		},
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "BattleCoreSelect"
+			}
+		},
+		"next": ["[Anchor]智能选卡后续"]
+	},
+	"智能编队面板": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"roi": [95, 1090, 212, 111],
+				"expected": ["一键上阵"]
+			}
+		}
+	},
+	"智能编队编辑已打开": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"roi": [442, 1180, 194, 55],
+				"expected": ["^确定$"]
+			}
+		}
+	},
+	"智能编队卡面文字": {
+		"recognition": {
+			"type": "OCR",
+			"param": {}
+		}
+	}
+}

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
+
 from maa.agent.agent_server import AgentServer
 from maa.context import Context
 from maa.custom_action import CustomAction
@@ -163,3 +165,84 @@ class SubTask(CustomAction):
                     break
 
         return CustomAction.RunResult(success=not (has_failure and strict))
+
+
+BEIJING = timezone(timedelta(hours=8))
+
+
+def game_weekday(now: datetime, reset_hour: int = 5) -> int:
+    return (now.astimezone(BEIJING) - timedelta(hours=reset_hour)).isoweekday()
+
+
+@AgentServer.custom_action("WeeklySchedule")
+class WeeklySchedule(CustomAction):
+    """按配置顺序选择本轮未命中的首个开放节点，保留 Interface 的启停设置。
+
+    custom_action_param 示例
+        {"schedule": [{"node": "周常领取", "days": [1, 4]}], "reset_hour": 5}
+
+    默认更新当前节点的 next，无候选时结束。需要先导航时，target 指定
+    导航后分流的节点，gate 指定有候选时才启用的导航入口。
+    每个分支完成后回到调度节点即可继续选择下一项。
+    """
+
+    def run(self, context: Context, argv: CustomAction.RunArg) -> CustomAction.RunResult:
+        try:
+            params = parse_params(argv.custom_action_param, "schedule")
+            schedule = params["schedule"]
+            hour = params.get("reset_hour", 5)
+            if type(hour) is not int or not 0 <= hour <= 23:
+                raise ValueError("reset_hour 应为 0～23 的整数")
+            if not isinstance(schedule, list) or not schedule:
+                raise ValueError("schedule 应为非空数组")
+            target = params.get("target", argv.node_name)
+            gate = params.get("gate")
+            report_label = params.get("report_label")
+            if not isinstance(target, str) or not target or not context.get_node_data(target):
+                raise ValueError(f"无效的分流节点 {target}")
+            if gate is not None and (not isinstance(gate, str) or not gate
+                                     or gate == target or not context.get_node_data(gate)):
+                raise ValueError(f"无效的入口节点 {gate}")
+            if report_label is not None and (not isinstance(report_label, str) or not report_label.strip()):
+                raise ValueError("report_label 应为非空字符串")
+
+            day = game_weekday(datetime.now(BEIJING), hour)
+            selected = None
+            available = []
+            started = False
+            for item in schedule:
+                if not isinstance(item, dict):
+                    raise ValueError("schedule 的每项应为对象")
+                node, days = item.get("node"), item.get("days")
+                if not isinstance(node, str) or not node:
+                    raise ValueError("缺少候选节点名")
+                if not isinstance(days, list) or not days or any(
+                    type(d) is not int or not 1 <= d <= 7 for d in days
+                ):
+                    raise ValueError(f"{node} 的 days 应填写 1～7 的星期序号")
+                data = context.get_node_data(node)
+                if not data:
+                    raise ValueError(f"找不到候选节点 {node}")
+                label = item.get("label", node)
+                if not isinstance(label, str) or not label.strip():
+                    raise ValueError(f"候选节点 {node} 的 label 应为非空字符串")
+                if day in days and data.get("enabled", True):
+                    available.append(label)
+                    if context.get_hit_count(node):
+                        started = True
+                    elif selected is None:
+                        selected = node
+        except ValueError as error:
+            logger.error("WeeklySchedule: %s", error)
+            return self.RunResult(success=False)
+
+        changes = {target: {"next": [selected] if selected else []}}
+        if gate is not None:
+            changes[gate] = {"enabled": selected is not None}
+        if not context.override_pipeline(changes):
+            return self.RunResult(success=False)
+        if report_label and not started:
+            weekday = "一二三四五六日"[day - 1]
+            names = "、".join(available) or "无"
+            logger.info(f"周{weekday}{report_label}｜{names}")
+        return self.RunResult(success=True)
