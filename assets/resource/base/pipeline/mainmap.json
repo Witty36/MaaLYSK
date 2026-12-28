@@ -237,7 +237,8 @@
 				"template": "mainmap/导航回主页面（主线绿码）.png",
 				"green_mask": true,
 				"threshold": 0.45,
-				"roi": [0, 0, 88, 132]
+				"roi": [0, 0, 88, 132],
+				"order_by": "Score"
 			}
 		},
 		"action": {
@@ -255,7 +256,8 @@
 				"template": "mainmap/导航回主页面（绿码黑）.png",
 				"green_mask": true,
 				"threshold": 0.45,
-				"roi": [0, 0, 88, 132]
+				"roi": [0, 0, 88, 132],
+				"order_by": "Score"
 			}
 		},
 		"pre_delay": 500,
@@ -273,8 +275,9 @@
 			"param": {
 				"template": "mainmap/导航回主页面（绿码白）.png",
 				"green_mask": true,
-				"threshold": 0.45,
-				"roi": [0, 0, 88, 132]
+				"threshold": 0.5,
+				"roi": [0, 0, 88, 132],
+				"order_by": "Score"
 			}
 		},
 		"pre_delay": 500,
@@ -293,7 +296,8 @@
 				"template": "mainmap/导航回主页面（思念）.png",
 				"green_mask": true,
 				"threshold": 0.45,
-				"roi": [0, 0, 88, 132]
+				"roi": [0, 0, 88, 132],
+				"order_by": "Score"
 			}
 		},
 		"pre_delay": 500,
@@ -312,7 +316,8 @@
 				"template": "mainmap/导航回主页面（日程）.png",
 				"green_mask": true,
 				"threshold": 0.45,
-				"roi": [0, 0, 88, 132]
+				"roi": [0, 0, 88, 132],
+				"order_by": "Score"
 			}
 		},
 		"action": {
@@ -331,7 +336,8 @@
 				"template": "mainmap/导航回主页面（约会）.png",
 				"green_mask": true,
 				"threshold": 0.45,
-				"roi": [0, 0, 88, 132]
+				"roi": [0, 0, 88, 132],
+				"order_by": "Score"
 			}
 		},
 		"pre_delay": 500,
@@ -350,7 +356,8 @@
 				"template": "mainmap/导航回主页面（战斗）.png",
 				"green_mask": true,
 				"threshold": 0.45,
-				"roi": [0, 0, 88, 132]
+				"roi": [0, 0, 88, 132],
+				"order_by": "Score"
 			}
 		},
 		"pre_delay": 500,
@@ -369,7 +376,8 @@
 				"template": "mainmap/导航回主页面（主线）.png",
 				"green_mask": true,
 				"threshold": 0.45,
-				"roi": [0, 0, 88, 132]
+				"roi": [0, 0, 88, 132],
+				"order_by": "Score"
 			}
 		},
 		"pre_delay": 500,
@@ -388,7 +396,8 @@
 				"template": "mainmap/导航回主页面（商城）.png",
 				"green_mask": true,
 				"threshold": 0.45,
-				"roi": [0, 0, 88, 132]
+				"roi": [0, 0, 88, 132],
+				"order_by": "Score"
 			}
 		},
 		"pre_delay": 500,
@@ -407,7 +416,8 @@
 				"template": "mainmap/导航回主页面（芯核分解）.png",
 				"green_mask": true,
 				"threshold": 0.45,
-				"roi": [0, 0, 88, 132]
+				"roi": [0, 0, 88, 132],
+				"order_by": "Score"
 			}
 		},
 		"pre_delay": 500,
@@ -426,7 +436,8 @@
 				"template": "garden/导航回花园页面（花园）.png",
 				"green_mask": true,
 				"threshold": 0.3,
-				"roi": [62, 21, 26, 33]
+				"roi": [62, 21, 26, 33],
+				"order_by": "Score"
 			}
 		},
 		"pre_delay": 500,
