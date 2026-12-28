@@ -1,5 +1,7 @@
 # Pipeline Testing Skill
 
+在 MaaLYSK 中按 [MaaLYSK 项目规范](../maalysk-project/SKILL.md) 区分识别测试、资源校验与实际任务运行，确认测试使用了当前工作区的资源和 Python 代码。
+
 ## 概述
 
 测试 MaaFramework Pipeline JSON 中的 node，验证识别和操作是否正常工作。

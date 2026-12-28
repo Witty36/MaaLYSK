@@ -5,6 +5,8 @@ description: "自动生成 Pipeline OCR 文本节点。直接调 ocr() 拿目标
 
 # pipeline-generate
 
+在 MaaLYSK 生成节点时，按 [MaaLYSK 项目规范](../maalysk-project/SKILL.md) 选用中文节点名、实际截图坐标和项目目录。生成后复核跳转，按需补写 `focus`。
+
 ## 概念
 
 Pipeline 由 Node 组成。本 skill 针对**OCR 文本识别节点**，按 Pipeline 协议生成节点 JSON 并合并到目标 pipeline 文件。

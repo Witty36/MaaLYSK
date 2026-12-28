@@ -5,6 +5,8 @@ description: "Universal Pipeline JSON 编写指南。基于 MaaFramework Pipelin
 
 # Universal Pipeline 编写指南
 
+在 MaaLYSK 中先读 [MaaLYSK 项目规范](../maalysk-project/SKILL.md)。下文为通用协议示例，节点命名、目录、截图尺寸、延时、格式化和 Focus 文案以项目规范为准。
+
 ## 核心原则
 
 1. **状态驱动**：遵循"识别 → 操作 → 识别"循环。每次操作必须基于识别结果，禁止假设操作后画面状态。

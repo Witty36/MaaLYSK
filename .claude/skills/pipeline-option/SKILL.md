@@ -5,6 +5,8 @@ description: "Add runtime UI options (select/checkbox/switch/input) to interface
 
 # Pipeline Option 工作流
 
+在 MaaLYSK 中按 [MaaLYSK 项目规范](../maalysk-project/SKILL.md) 将任务和选项放入对应的 `assets/resource/tasks/` 文件，检查导入和预设。
+
 ## TL;DR：3 处联动
 
 新增一个 UI 选项需要**同时**改 3 个地方，缺一不可：
