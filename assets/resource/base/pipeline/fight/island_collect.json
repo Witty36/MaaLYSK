@@ -1,0 +1,114 @@
+{
+	"进入浮岛收结晶": {
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"next": [
+			"浮岛_刚收取过",
+			"浮岛_采集收取",
+			"[JumpBack]点击浮岛巡护",
+			"[JumpBack]点击作战",
+			"[JumpBack]返回上一级页面",
+			"[JumpBack]导航回主页面"
+		]
+	},
+	"点击浮岛巡护": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["浮岛巡护", "浮岛", "巡护》"],
+				"roi": [375, 772, 150, 50]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"next": ["浮岛巡护页面确认"],
+		"on_error": ["null"]
+	},
+	"浮岛巡护页面确认": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["负载量", "负载"],
+				"roi": [120, 445, 160, 90]
+			}
+		},
+		"next": []
+	},
+	"浮岛_刚收取过": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["负载量", "负载"],
+								"roi": [120, 445, 160, 90]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["^11:[3-5]\\d"],
+								"roi": [150, 488, 210, 44]
+							}
+						}
+					}
+				]
+			}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"focus": {
+			"Node.Recognition.Succeeded": "浮岛结晶刚收取过，无需再收"
+		},
+		"next": []
+	},
+	"浮岛_采集收取": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["负载量", "负载"],
+				"roi": [120, 445, 160, 90]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [330, 665, 28, 30]
+			}
+		},
+		"post_delay": 2500,
+		"next": ["浮岛_收取完成", "[JumpBack]退出获得奖励popop"]
+	},
+	"浮岛_收取完成": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["^11:[3-5]\\d"],
+				"roi": [150, 488, 210, 44]
+			}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"focus": {
+			"Node.Recognition.Succeeded": "浮岛结晶收取完成"
+		},
+		"next": []
+	}
+}
