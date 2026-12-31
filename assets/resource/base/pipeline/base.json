@@ -339,7 +339,7 @@
 		"action": {
 			"type": "Click",
 			"param": {
-				"target": [569, 1039, 10, 13]
+				"target": [584, 1024, 12, 12]
 			}
 		},
 		"next": ["电话页面确认"],
@@ -360,14 +360,14 @@
 			"type": "TemplateMatch",
 			"param": {
 				"template": ["phone/手机朋友圈.png"],
-				"roi": [447, 1069, 109, 89],
+				"roi": [495, 1045, 75, 75],
 				"green_mask": true
 			}
 		},
 		"action": {
 			"type": "Click",
 			"param": {
-				"target": [500, 1111, 5, 5]
+				"target": [522, 1075, 14, 14]
 			}
 		},
 		"next": ["朋友圈页面确认"],
