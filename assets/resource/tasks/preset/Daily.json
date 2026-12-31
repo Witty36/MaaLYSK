@@ -94,6 +94,10 @@
 					}
 				},
 				{
+					"name": "🏝️浮岛收结晶",
+					"enabled": false
+				},
+				{
 					"name": "🍂日常思念升级一次",
 					"enabled": true
 				},
