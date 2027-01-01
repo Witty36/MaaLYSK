@@ -438,7 +438,7 @@
 		"recognition": {
 			"type": "OCR",
 			"param": {
-				"expected": ["开始", "始"],
+				"expected": ["开始", "始", "START", "新剧情"],
 				"roi": [553, 1095, 155, 155]
 			}
 		},
@@ -467,9 +467,12 @@
 						"recognition": {
 							"type": "TemplateMatch",
 							"param": {
-								"template": ["mainmap/主线页面.png"],
-								"roi": [611, 99, 109, 121],
-								"threshold": 0.85
+								"template": [
+									"mainmap/主线页面.png",
+									"mainmap/主线页面1.png"
+								],
+								"roi": [611, 13, 107, 207],
+								"threshold": 0.6
 							}
 						}
 					}
