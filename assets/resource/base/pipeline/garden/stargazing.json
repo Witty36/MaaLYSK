@@ -1,0 +1,702 @@
+{
+	"进入家园观星": {
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"next": [
+			"观星_星图",
+			"观星_打开OTTO",
+			"[JumpBack]点击家园",
+			"[JumpBack]导航回主页面"
+		]
+	},
+	"观星_打开OTTO": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["garden/家园任务.png"],
+				"roi": [1174, 609, 81, 97]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [1165, 35, 60, 45]
+			}
+		},
+		"post_delay": 1500,
+		"next": ["观星_打开图鉴"]
+	},
+	"观星_打开图鉴": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["图鉴"],
+				"roi": [830, 350, 90, 55]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 1500,
+		"next": ["观星_打开观星图鉴"]
+	},
+	"观星_打开观星图鉴": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["观星图鉴", "观星图"],
+				"roi": [610, 335, 180, 50]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 1500,
+		"next": ["观星_查找星座"]
+	},
+	"观星_查找星座": {
+		"doc": "依次翻星座、星球、星云图鉴，找还没观测过、星域已开放的星星",
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["星座", "星球", "星云"],
+				"roi": [380, 90, 580, 50]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [415, 110, 50, 22]
+			}
+		},
+		"post_delay": 1500,
+		"next": ["观星_选择可观测", "观星_查找星座第2页"]
+	},
+	"观星_查找星座第2页": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["星座", "星球", "星云"],
+				"roi": [380, 90, 580, 50]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [1208, 362, 16, 24]
+			}
+		},
+		"post_delay": 1500,
+		"next": ["观星_选择可观测", "观星_查找星座第3页"]
+	},
+	"观星_查找星座第3页": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["星座", "星球", "星云"],
+				"roi": [380, 90, 580, 50]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [1208, 362, 16, 24]
+			}
+		},
+		"post_delay": 1500,
+		"next": ["观星_选择可观测", "观星_查找星球"]
+	},
+	"观星_查找星球": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["星座", "星球", "星云"],
+				"roi": [380, 90, 580, 50]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [645, 110, 50, 22]
+			}
+		},
+		"post_delay": 1500,
+		"next": ["观星_选择可观测", "观星_查找星球第2页"]
+	},
+	"观星_查找星球第2页": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["星座", "星球", "星云"],
+				"roi": [380, 90, 580, 50]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [1208, 362, 16, 24]
+			}
+		},
+		"post_delay": 1500,
+		"next": ["观星_选择可观测", "观星_查找星球第3页"]
+	},
+	"观星_查找星球第3页": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["星座", "星球", "星云"],
+				"roi": [380, 90, 580, 50]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [1208, 362, 16, 24]
+			}
+		},
+		"post_delay": 1500,
+		"next": ["观星_选择可观测", "观星_查找星云"]
+	},
+	"观星_查找星云": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["星座", "星球", "星云"],
+				"roi": [380, 90, 580, 50]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [870, 110, 50, 22]
+			}
+		},
+		"post_delay": 1500,
+		"next": ["观星_选择可观测", "观星_查找星云第2页"]
+	},
+	"观星_查找星云第2页": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["星座", "星球", "星云"],
+				"roi": [380, 90, 580, 50]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [1208, 362, 16, 24]
+			}
+		},
+		"post_delay": 1500,
+		"next": ["观星_选择可观测", "观星_查找星云第3页"]
+	},
+	"观星_查找星云第3页": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["星座", "星球", "星云"],
+				"roi": [380, 90, 580, 50]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [1208, 362, 16, 24]
+			}
+		},
+		"post_delay": 1500,
+		"next": ["观星_选择可观测", "观星_没有新星星"]
+	},
+	"观星_选择可观测": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["可观测"],
+				"roi": [170, 150, 1090, 460]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 1000,
+		"next": ["观星_前往观星角"]
+	},
+	"观星_前往观星角": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["前往"],
+				"roi": [780, 375, 110, 50]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 1000,
+		"timeout": 30000,
+		"next": ["观星_确认前往", "观星_星图"]
+	},
+	"观星_确认前往": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["观星角"],
+				"roi": [420, 300, 440, 60]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [733, 430, 75, 26]
+			}
+		},
+		"post_delay": 5000,
+		"timeout": 40000,
+		"next": ["观星_星图"]
+	},
+	"观星_星图": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["已观测"],
+				"roi": [350, 12, 160, 45]
+			}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"post_delay": 1000,
+		"next": ["观星_选择未知星星", "观星_看下一片星域"]
+	},
+	"观星_选择未知星星": {
+		"doc": "点击星星本体，位置在「未知」左上方",
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["未知", "^.?未$"],
+				"roi": [60, 80, 1160, 520]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target_offset": [-45, -20, 0, 0]
+			}
+		},
+		"post_delay": 2000,
+		"next": [
+			"观星_去校准",
+			"观星_使用观星券",
+			"观星_使用家园体力",
+			"观星_体力不足"
+		]
+	},
+	"观星_看下一片星域": {
+		"doc": "当前星域已经看完，返回图鉴重新找",
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["已观测"],
+				"roi": [350, 12, 160, 45]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [63, 20, 22, 33]
+			}
+		},
+		"post_delay": 2500,
+		"max_hit": 8,
+		"next": ["观星_查找星座"]
+	},
+	"观星_去校准": {
+		"doc": "部分星座要先校准，校准不消耗体力，完成后回到星星卡片",
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["去校准"],
+				"roi": [940, 255, 240, 60]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"focus": {
+			"Node.Action.Succeeded": "校准望远镜，让他帮忙"
+		},
+		"post_delay": 3000,
+		"next": [
+			"观星_校准_成功",
+			"观星_校准_答应他",
+			"观星_校准_等待",
+			"观星_校准_让他帮忙",
+			"观星_校准_完成"
+		]
+	},
+	"观星_校准_成功": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["复原成功"],
+				"roi": [0, 0, 1280, 720]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [620, 648, 40, 16]
+			}
+		},
+		"post_delay": 2000,
+		"next": [
+			"观星_校准_成功",
+			"观星_校准_答应他",
+			"观星_校准_等待",
+			"观星_校准_让他帮忙",
+			"观星_校准_完成"
+		]
+	},
+	"观星_校准_答应他": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["好呀"],
+				"roi": [380, 140, 440, 140]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 2000,
+		"next": [
+			"观星_校准_成功",
+			"观星_校准_答应他",
+			"观星_校准_等待",
+			"观星_校准_让他帮忙",
+			"观星_校准_完成"
+		]
+	},
+	"观星_校准_等待": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["正在校准"],
+				"roi": [640, 60, 640, 620]
+			}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"post_delay": 2000,
+		"max_hit": 60,
+		"next": [
+			"观星_校准_成功",
+			"观星_校准_答应他",
+			"观星_校准_等待",
+			"观星_校准_让他帮忙",
+			"观星_校准_完成"
+		]
+	},
+	"观星_校准_让他帮忙": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["全部重置", "目标星座"],
+				"roi": [0, 0, 1280, 720]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [1138, 276, 30, 20]
+			}
+		},
+		"post_delay": 2000,
+		"max_hit": 10,
+		"next": [
+			"观星_校准_成功",
+			"观星_校准_答应他",
+			"观星_校准_等待",
+			"观星_校准_让他帮忙",
+			"观星_校准_完成"
+		]
+	},
+	"观星_校准_完成": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["再次校准"],
+				"roi": [940, 255, 240, 60]
+			}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"next": ["观星_使用观星券", "观星_使用家园体力", "观星_体力不足"]
+	},
+	"观星_使用观星券": {
+		"doc": "有观星券时游戏优先消耗观星券",
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["去观星", "120.*观星"],
+								"roi": [960, 455, 220, 150]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["^[1-9]\\d*$"],
+								"roi": [1085, 20, 42, 34]
+							}
+						}
+					}
+				],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target_offset": [40, 0, -40, 0]
+			}
+		},
+		"focus": {
+			"Node.Action.Succeeded": "使用观星券观星"
+		},
+		"post_delay": 3000,
+		"next": ["观星_完成一次观测"]
+	},
+	"观星_使用家园体力": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["去观星", "120.*观星"],
+								"roi": [960, 455, 220, 150]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": [
+									"(1[2-9]\\d|[2-9]\\d{2}|\\d{4})\\s*/\\s*720"
+								],
+								"roi": [1125, 16, 130, 40]
+							}
+						}
+					}
+				],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target_offset": [40, 0, -40, 0]
+			}
+		},
+		"focus": {
+			"Node.Action.Succeeded": "消耗 120 家园体力观星"
+		},
+		"post_delay": 3000,
+		"next": ["观星_完成一次观测"]
+	},
+	"观星_体力不足": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["去观星", "120.*观星"],
+				"roi": [960, 455, 220, 150]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [63, 20, 22, 33]
+			}
+		},
+		"focus": {
+			"Node.Recognition.Succeeded": "家园体力不足 120，结束观星"
+		},
+		"post_delay": 2000,
+		"next": ["观星_离开观星角"]
+	},
+	"观星_完成一次观测": {
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "Stargaze",
+				"custom_action_param": {
+					"max_seconds": 300
+				}
+			}
+		},
+		"next": ["观星_退出结果"]
+	},
+	"观星_退出结果": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["退出"],
+				"roi": [230, 635, 170, 55]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 2500,
+		"next": ["[JumpBack]观星_关闭提示", "观星_继续观星", "观星_次数用完"]
+	},
+	"观星_关闭提示": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["观星等级提升", "点击空白"],
+				"roi": [0, 0, 1280, 720]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [620, 680, 40, 16]
+			}
+		},
+		"post_delay": 1500,
+		"max_hit": 5,
+		"next": []
+	},
+	"观星_继续观星": {
+		"doc": "max_hit 为总次数减一，由「选择观星次数」覆盖",
+		"enabled": false,
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["去观星", "120.*观星"],
+				"roi": [960, 455, 220, 150]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [63, 20, 22, 33]
+			}
+		},
+		"post_delay": 2000,
+		"max_hit": 1,
+		"next": ["观星_星图"]
+	},
+	"观星_次数用完": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["去观星", "120.*观星"],
+				"roi": [960, 455, 220, 150]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [63, 20, 22, 33]
+			}
+		},
+		"focus": {
+			"Node.Recognition.Succeeded": "已达到设定的观星次数"
+		},
+		"post_delay": 2000,
+		"next": ["观星_离开观星角"]
+	},
+	"观星_没有新星星": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["星座", "星球", "星云"],
+				"roi": [380, 90, 580, 50]
+			}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"focus": {
+			"Node.Recognition.Succeeded": "已开放的星域都观测过了，没有新的星星"
+		},
+		"next": ["观星_离开观星角"]
+	},
+	"观星_离开观星角": {
+		"doc": "退出星图有动画，逐级返回到家园画面后再退出家园",
+		"recognition": {
+			"type": "DirectHit",
+			"param": {}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [63, 20, 22, 33]
+			}
+		},
+		"post_delay": 2500,
+		"max_hit": 8,
+		"next": ["家园_退出家园_确定", "观星_回到家园", "观星_离开观星角"]
+	},
+	"观星_回到家园": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["garden/家园任务.png"],
+				"roi": [1174, 609, 81, 97]
+			}
+		},
+		"action": {
+			"type": "DoNothing",
+			"param": {}
+		},
+		"post_delay": 1000,
+		"next": ["家园_退出家园"]
+	},
+	"观星_读取文字": {
+		"doc": "供 Stargaze 读取画面文字，roi 在运行时覆盖",
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": [],
+				"roi": [0, 0, 1280, 720]
+			}
+		}
+	}
+}

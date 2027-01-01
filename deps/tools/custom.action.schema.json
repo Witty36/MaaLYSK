@@ -18,11 +18,13 @@
         "BattleRosterSelect",
         "BattleCoreSelect",
         "BattleTimer",
-        "WeeklySchedule"
+        "WeeklySchedule",
+        "Stargaze"
       ]
     }
   },
   "anyOf": [
+    {"$ref": "#/$defs/Stargaze"},
     {"$ref": "#/$defs/OrbitFloor"},
     {"$ref": "#/$defs/WaveStarPage"},
     {"$ref": "#/$defs/BattleTeamPreview"},
@@ -58,6 +60,19 @@
     }
   ],
   "$defs": {
+    "Stargaze": {
+      "properties": {
+        "custom_action": {"const": "Stargaze", "description": "完成一次家园观星，从点击去观星后开始，停在观测结果页。"},
+        "custom_action_param": {
+          "type": "object",
+          "properties": {
+            "max_seconds": {"type": "number", "exclusiveMinimum": 0, "default": 300, "description": "单次观测的最长秒数"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["custom_action"]
+    },
     "OrbitFloor": {
       "properties": {
         "custom_action": {"const": "OrbitFloor", "description": "识别轨道楼层与单双队，选择编队检查流程。"}
