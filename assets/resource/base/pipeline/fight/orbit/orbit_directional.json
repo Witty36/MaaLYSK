@@ -69,12 +69,14 @@
 		},
 		"action": {
 			"type": "Click",
-			"param": {}
+			"param": {
+				"target": [254, 450, 15, 13]
+			}
 		},
 		"enabled": false,
 		"post_delay": 2000,
 		"focus": {
-			"Node.Action.Succeeded": "选择定向轨道·沈星回"
+			"Node.Action.Succeeded": "选择定向轨道_沈星回"
 		},
 		"anchor": {
 			"当前轨道": "确认定向轨道_沈星回"
@@ -155,7 +157,7 @@
 		"enabled": false,
 		"post_delay": 2000,
 		"focus": {
-			"Node.Action.Succeeded": "选择定向轨道·黎深"
+			"Node.Action.Succeeded": "选择定向轨道_黎深"
 		},
 		"anchor": {
 			"当前轨道": "确认定向轨道_黎深"
@@ -236,7 +238,7 @@
 		"enabled": false,
 		"post_delay": 2000,
 		"focus": {
-			"Node.Action.Succeeded": "选择定向轨道·祁煜"
+			"Node.Action.Succeeded": "选择定向轨道_祁煜"
 		},
 		"anchor": {
 			"当前轨道": "确认定向轨道_祁煜"
@@ -317,7 +319,7 @@
 		"enabled": false,
 		"post_delay": 2000,
 		"focus": {
-			"Node.Action.Succeeded": "选择定向轨道·秦彻"
+			"Node.Action.Succeeded": "选择定向轨道_秦彻"
 		},
 		"anchor": {
 			"当前轨道": "确认定向轨道_秦彻"
@@ -398,7 +400,7 @@
 		"enabled": false,
 		"post_delay": 2000,
 		"focus": {
-			"Node.Action.Succeeded": "选择定向轨道·夏以昼"
+			"Node.Action.Succeeded": "选择定向轨道_夏以昼"
 		},
 		"anchor": {
 			"当前轨道": "确认定向轨道_夏以昼"
@@ -542,6 +544,11 @@
 					},
 					"轨道达到上限": {
 						"enabled": false
+					},
+					"轨道检查挑战次数": {
+						"attach": {
+							"本轨道失败": 0
+						}
 					}
 				}
 			}

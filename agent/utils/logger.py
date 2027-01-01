@@ -15,6 +15,7 @@ LEVEL_SHORT_NAMES = {
     "CRITICAL": "critical",
     "SUCCESS": "success",
     "TRACE": "trace",
+    "PLAIN": "info",
 }
 
 ANSI_LEVEL_COLORS = {
@@ -98,6 +99,7 @@ try:
     from loguru import logger as _imported_loguru_logger
 
     _loguru_logger = _imported_loguru_logger
+    _loguru_logger.level("PLAIN", no=20)
     _has_loguru = True
 except ImportError:
     pass
@@ -198,4 +200,21 @@ def change_console_level(level: str = "DEBUG"):
 
 logger = setup_logger()
 
-__all__ = ["setup_logger", "change_console_level", "logger"]
+
+def plain(message):
+    if _has_loguru:
+        logger.log("PLAIN", message)
+    else:
+        logging.addLevelName(21, "PLAIN")
+        logger.log(21, message)
+
+
+def success(message):
+    if _has_loguru:
+        logger.success(message)
+    else:
+        logging.addLevelName(25, "SUCCESS")
+        logger.log(25, message)
+
+
+__all__ = ["setup_logger", "change_console_level", "logger", "plain", "success"]

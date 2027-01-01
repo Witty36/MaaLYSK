@@ -1,7 +1,7 @@
 from importlib import import_module
 
 ACTION_MODULES = ("general", "ocr_report", "bounty_hunt",
-                  "orbit", "orbit_wave", "battle", "battle_team", "battle_roster", "battle_cores")
+                  "orbit", "orbit_wave", "battle", "battle_team", "battle_database", "battle_roster", "battle_cores")
 
 
 def register_all() -> None:

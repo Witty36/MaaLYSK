@@ -3,6 +3,7 @@ from time import monotonic, sleep
 
 from maa.agent.agent_server import AgentServer
 from utils import logger
+from utils.logger import plain, success
 
 from .battle_team import BattleTeamSelect
 
@@ -61,7 +62,8 @@ class BattleCoreSelect(BattleTeamSelect):
         while monotonic() < until and not context.tasker.stopping:
             frame = self.frame(context)
             if frame is not None and frame.shape[:2] == (1280, 720):
-                if self.ocr(context, frame, [115, 150, 490, 70], ["推荐芯核配置"]):
+                hit = context.run_recognition("智能编队芯核面板", frame)
+                if hit and hit.hit:
                     return frame
             sleep(0.2)
         return None
@@ -98,12 +100,35 @@ class BattleCoreSelect(BattleTeamSelect):
             sleep(0.2)
         return None
 
+    def finish_application(self, context, resume):
+        until = monotonic() + 5
+        while monotonic() < until and not context.tasker.stopping:
+            frame = self.frame(context)
+            if frame is not None:
+                prompt = context.run_recognition("智能编队芯核应用提示", frame)
+                if prompt and prompt.hit:
+                    if resume and "部分编队" not in re.sub(r"\s+", "", prompt.best_result.text):
+                        if not self.run_step(context, "智能编队取消应用芯核"):
+                            return False, False
+                        panel = self.panel(context)
+                        if panel is not None and not self.run_step(context, "智能编队取消芯核推荐"):
+                            return False, False
+                        return self.wait_for(context, edit=False) is not None, False
+                    node = "智能编队确认部分芯核" if resume else "智能编队确认应用芯核"
+                    if not self.run_step(context, node):
+                        return False, False
+                    return self.wait_for(context, edit=False) is not None, True
+            if self.wait_for(context, edit=False, timeout=0.4) is not None:
+                return True, True
+            sleep(0.2)
+        return False, False
+
     def menu(self, context, frame):
         if not self.ocr(context, frame, [123, 320, 133, 44], ["配置方案"]):
             return {}
         if not self.click(context, 580, 405):
             return {}
-        sleep(0.55)
+        sleep(1)
         frame = self.panel(context)
         if frame is None:
             return {}
@@ -118,7 +143,8 @@ class BattleCoreSelect(BattleTeamSelect):
         x, y, w, h = box
         if not self.click(context, x + w // 2, y + h // 2):
             return None
-        until = monotonic() + 4
+        sleep(1.2)
+        until = monotonic() + 5
         while monotonic() < until and not context.tasker.stopping:
             frame = self.wait_for_stats(context, timeout=1)
             if frame is not None and self.ocr(context, frame, [238, 378, 312, 63], [re.escape(name)]):
@@ -151,70 +177,89 @@ class BattleCoreSelect(BattleTeamSelect):
                 return None
             current = name
             gain = self.stable_score(context, frame, baseline)
-            logger.info(f"芯核方案{name}的估算收益为 {format_gain(gain)}")
+            plain(f"芯核方案{name}的估算收益为 {format_gain(gain)}")
             if gain is not None and (best_score is None or gain > best_score):
                 best_score, best_name = gain, name
         if best_name is None:
             # 默认方案可能没出现在下拉列表中，当前画面必须能复核。
-            return self.stable_score(context, frame, baseline)
+            best_name = current
         if current != best_name:
             box = self.menu(context, frame).get(best_name)
             frame = self.choose(context, box, best_name) if box else None
-        return self.stable_score(context, frame, baseline) if frame is not None else None
+        gain = self.stable_score(context, frame, baseline) if frame is not None else None
+        return (best_name, gain) if gain is not None else None
 
     def run(self, context, argv):
-        frame = self.wait_for(context, edit=False)
-        if frame is None or not self.tap_text(context, frame, [90, 1180, 237, 72], ["推荐芯核"]):
+        result = self.optimize(context, argv)
+        if result.success or context.tasker.stopping:
+            return result
+        if not self.recover_team(context, cores=True):
+            return result
+        plain("芯核推荐未完成，沿用当前芯核")
+        resume = context.get_node_data("智能编队配置")["attach"].get("续战", False)
+        dual = context.get_node_data("轨道选择第一队")["enabled"]
+        return self.RunResult(success=self.verify_teams(context, dual, resume))
+
+    def optimize(self, context, argv):
+        if not self.run_step(context, "智能编队打开芯核推荐"):
             return self.RunResult(success=False)
-        sleep(0.9)
         frame = self.panel(context)
         if frame is None:
             return self.RunResult(success=False)
+        plain("开始装配芯核")
+        settings = context.get_node_data("智能编队配置")["attach"]
+        resume = settings.get("续战", False)
         dual = context.get_node_data("轨道选择第一队")["enabled"]
+        if resume:
+            locked = self.ocr(context, frame, [273, 234, 110, 65], ["已通关", "尽通关"])
+            applicable = self.ocr(context, frame, [359, 1024, 249, 99], ["应用方案"])
+            if not locked or not applicable:
+                logger.debug("未确认续战芯核面板，保留原芯核")
+                if not self.run_step(context, "智能编队取消芯核推荐"):
+                    return self.RunResult(success=False)
+                return self.RunResult(success=self.wait_for(context, edit=False) is not None)
         tabs = ["队伍1", "队伍2"] if dual else []
-        gains = []
+        selections = []
         for tab in tabs or [None]:
             if tab:
                 frame = self.panel(context)
                 if frame is None or not self.tap_text(context, frame, [150, 260, 390, 60], [tab[:2] + r"\s*" + tab[-1]]):
                     break
-                sleep(0.65)
+                sleep(1.2)
                 frame = self.wait_for_stats(context)
             if frame is None:
                 break
-            gains.append(self.tune(context, frame))
+            selections.append(self.tune(context, frame))
         frame = self.frame(context)
         if frame is None:
             return self.RunResult(success=False)
         preview = (context.get_node_data(argv.node_name).get("attach") or {}).get("只预览芯核", False)
+        gains = [selection[1] if selection is not None else None for selection in selections]
         qualified = (len(gains) == max(1, len(tabs)) and all(g is not None and g >= 0 for g in gains)
                      and any(g > 0.02 for g in gains))
         apply = qualified and not preview
-        if gains:
-            names = ("第一编队", "第二编队") if dual else ("当前编队",)
-            summary = "，".join(f"{name} {format_gain(gain)}" for name, gain in zip(names, gains))
-            logger.info(f"芯核估算收益，{summary}")
-        label = "全部应用" if apply else "取消"
-        if not self.tap_text(context, frame, [130, 1025, 458, 95], [f"^{label}$"]):
-            if not self.click(context, 580, 405):
+        apply_node = "智能编队应用全部芯核" if dual else "智能编队应用芯核方案"
+        node = apply_node if apply else "智能编队取消芯核推荐"
+        if not self.run_step(context, node):
+            if self.panel(context, timeout=0.7) is None or not self.click(context, 580, 405):
                 return self.RunResult(success=False)
             sleep(0.55)
             frame = self.panel(context)
-            if frame is None or not self.tap_text(context, frame, [130, 1025, 458, 95], ["^取消$"]):
+            if frame is None or not self.run_step(context, "智能编队取消芯核推荐"):
                 return self.RunResult(success=False)
             apply = False
         if apply:
-            sleep(0.7)
-            frame = self.frame(context)
-            if frame is not None and self.ocr(context, frame, [80, 300, 560, 660], ["应用至全部编队"]):
-                if not self.tap_text(context, frame, [100, 535, 525, 450], ["^确定$"]):
-                    return self.RunResult(success=False)
-        returned = self.wait_for(context, edit=False) is not None
+            returned, apply = self.finish_application(context, resume)
+        else:
+            returned = self.wait_for(context, edit=False) is not None
         if returned:
             if apply:
-                logger.info("应用推荐芯核")
+                teams = ("第一编队", "第二编队") if dual else ("第二编队" if resume else "",)
+                for team, (name, gain) in zip(teams, selections):
+                    prefix = f"{team}选择" if team else "选择"
+                    success(f"{prefix}{name}，估算收益 {format_gain(gain)}")
             elif preview and qualified:
-                logger.info("芯核预览达到应用条件，保留原芯核")
+                plain("芯核预览达到应用条件，保留原芯核")
             else:
-                logger.info("保留原芯核")
+                plain("保留原芯核")
         return self.RunResult(success=returned)

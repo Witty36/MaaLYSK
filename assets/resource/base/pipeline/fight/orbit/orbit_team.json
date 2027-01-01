@@ -27,6 +27,15 @@
 			}
 		}
 	},
+	"轨道详情战场星谱": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["战场\\s*星谱"],
+				"roi": [330, 622, 150, 438]
+			}
+		}
+	},
 	"轨道调整编队": {
 		"recognition": {
 			"type": "OCR",
@@ -42,10 +51,13 @@
 		"post_delay": 2400,
 		"enabled": true,
 		"next": [
+			"轨道已通关首队切换续战",
 			"轨道需要手动处理",
 			"轨道仍在详情",
 			"轨道思念不足",
+			"轨道应用档案编队",
 			"轨道选择第一队",
+			"轨道选择续战队",
 			"轨道检查单队"
 		]
 	},
@@ -83,17 +95,107 @@
 		"recognition": {
 			"type": "OCR",
 			"param": {
-				"expected": ["一键上阵"],
-				"roi": [95, 1090, 212, 111]
+				"expected": ["一?\\s*键\\s*上\\s*阵"],
+				"roi": [80, 1077, 239, 133]
 			}
 		}
 	},
 	"轨道编队空位提示": {
 		"recognition": {
-			"type": "OCR",
+			"type": "Or",
 			"param": {
-				"expected": ["请选择上阵思念"],
-				"roi": [10, 685, 700, 582]
+				"any_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["请选择上阵思念"],
+								"roi": [10, 685, 700, 582]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "And",
+							"param": {
+								"all_of": [
+									{
+										"recognition": {
+											"type": "TemplateMatch",
+											"param": {
+												"template": [
+													"fight/orbit/日冕上方空位.png"
+												],
+												"roi": [157, 837, 62, 62],
+												"threshold": 0.8
+											}
+										}
+									},
+									{
+										"recognition": {
+											"type": "TemplateMatch",
+											"param": {
+												"template": [
+													"fight/orbit/日冕下方空位.png"
+												],
+												"roi": [131, 987, 62, 62],
+												"threshold": 0.8
+											}
+										}
+									},
+									{
+										"recognition": {
+											"type": "TemplateMatch",
+											"param": {
+												"template": [
+													"fight/orbit/月晖左上空位.png"
+												],
+												"roi": [361, 819, 62, 62],
+												"threshold": 0.8
+											}
+										}
+									},
+									{
+										"recognition": {
+											"type": "TemplateMatch",
+											"param": {
+												"template": [
+													"fight/orbit/月晖右上空位.png"
+												],
+												"roi": [507, 818, 62, 62],
+												"threshold": 0.8
+											}
+										}
+									},
+									{
+										"recognition": {
+											"type": "TemplateMatch",
+											"param": {
+												"template": [
+													"fight/orbit/月晖左下空位.png"
+												],
+												"roi": [362, 971, 62, 62],
+												"threshold": 0.8
+											}
+										}
+									},
+									{
+										"recognition": {
+											"type": "TemplateMatch",
+											"param": {
+												"template": [
+													"fight/orbit/月晖右下空位.png"
+												],
+												"roi": [514, 967, 62, 62],
+												"threshold": 0.8
+											}
+										}
+									}
+								]
+							}
+						}
+					}
+				]
 			}
 		}
 	},
@@ -121,6 +223,7 @@
 			"智能选卡后续": "轨道选择第二队"
 		},
 		"next": [
+			"轨道已通关首队切换续战",
 			"轨道需要手动处理",
 			"轨道仍在详情",
 			"轨道思念不足",
@@ -137,12 +240,9 @@
 				"box_index": 0
 			}
 		},
-		"focus": {
-			"Node.Recognition.Succeeded": "检查编队"
-		},
 		"anchor": {
-			"轨道检查下一队": "轨道编队追击",
-			"智能选卡后续": "轨道编队追击"
+			"轨道检查下一队": "轨道编队追击前复查",
+			"智能选卡后续": "轨道编队追击前复查"
 		},
 		"next": [
 			"轨道需要手动处理",
@@ -172,8 +272,8 @@
 			"Node.Action.Succeeded": "选择第二编队"
 		},
 		"anchor": {
-			"轨道检查下一队": "轨道编队追击",
-			"智能选卡后续": "轨道编队追击"
+			"轨道检查下一队": "轨道编队追击前复查",
+			"智能选卡后续": "轨道编队追击前复查"
 		},
 		"next": [
 			"轨道需要手动处理",
@@ -205,6 +305,7 @@
 			"轨道仍在详情",
 			"轨道思念不足",
 			"轨道补队后复查",
+			"智能编队选卡",
 			"[Anchor]轨道检查下一队"
 		]
 	},
@@ -218,7 +319,10 @@
 						"recognition": {
 							"type": "OCR",
 							"param": {
-								"expected": ["^追击"],
+								"expected": [
+									"^追击",
+									"(?:从\\s*)?0?2\\s*半场\\s*追击"
+								],
 								"roi": [340, 1054, 326, 210]
 							}
 						}
@@ -314,5 +418,172 @@
 			"轨道思念不足",
 			"[Anchor]轨道检查下一队"
 		]
+	},
+	"轨道从第二场追击": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["(?:从\\s*)?0?2\\s*半场\\s*追击"],
+				"roi": [350, 935, 355, 310]
+			}
+		}
+	},
+	"轨道选择续战队": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["轨道编队操作栏"],
+				"box_index": 0
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [169, 707, 14, 13]
+			}
+		},
+		"post_delay": 1600,
+		"focus": {
+			"Node.Action.Succeeded": "从第二场继续挑战"
+		},
+		"anchor": {
+			"轨道检查下一队": "轨道编队追击前复查",
+			"智能选卡后续": "轨道编队追击前复查"
+		},
+		"next": [
+			"轨道需要手动处理",
+			"轨道仍在详情",
+			"轨道思念不足",
+			"轨道空队一键上阵",
+			"智能编队选卡",
+			"[Anchor]轨道检查下一队"
+		],
+		"enabled": false
+	},
+	"轨道重编切换第一队": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["智能编队编辑已关闭"]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [116, 707, 14, 16]
+			}
+		},
+		"post_delay": 800
+	},
+	"轨道重编切换第二队": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["智能编队编辑已关闭"]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [169, 707, 14, 16]
+			}
+		},
+		"post_delay": 800
+	},
+	"轨道应用档案编队": {
+		"enabled": false,
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["轨道编队操作栏"]
+			}
+		},
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "BattleRosterSelect"
+			}
+		},
+		"anchor": {
+			"智能选卡后续": "轨道编队追击前复查"
+		},
+		"next": ["智能编队比较芯核", "轨道编队追击前复查"]
+	},
+	"轨道编队追击前复查": {
+		"next": ["轨道确认空队", "轨道编队追击"]
+	},
+	"轨道详情首队已通关": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["已通关"],
+								"roi": [229, 640, 292, 232]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["重置阵容"],
+								"roi": [379, 723, 275, 256]
+							}
+						}
+					}
+				]
+			}
+		}
+	},
+	"轨道已通关首队切换续战": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["已通关"],
+								"roi": [268, 844, 224, 134]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["重置阵容"],
+								"roi": [308, 1092, 353, 130]
+							}
+						}
+					}
+				]
+			}
+		},
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "NodeOverride",
+				"custom_action_param": {
+					"智能编队配置": {
+						"attach": {
+							"续战": true
+						}
+					},
+					"轨道选择第一队": {
+						"enabled": false
+					},
+					"轨道选择续战队": {
+						"enabled": true
+					}
+				}
+			}
+		},
+		"next": ["轨道应用档案编队", "轨道选择续战队"]
 	}
 }

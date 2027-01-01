@@ -463,6 +463,7 @@ debug
 
 # Assets config (local only)
 assets/config/
+/config/battle_roster/
 
 # Codex
 .codex

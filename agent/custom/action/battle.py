@@ -15,13 +15,7 @@ def team_preview(settings):
         scope = "未识别到限定男主"
     elif scope == "指定男主":
         scope = "、".join(name for name in males if settings.get(name)) or "未选择男主"
-    enabled = []
-    if settings.get("优先匹配战场星谱"):
-        enabled.append("按星谱换月卡")
-        if settings.get("重新编队后推荐芯核"):
-            enabled.append("重新编队后推荐芯核")
-    options = "、".join(enabled) or "无启用选项"
-    return f"智能编队，{scope}，{options}"
+    return f"智能编队，{scope}"
 
 
 @AgentServer.custom_action("BattleTeamPreview")
@@ -30,7 +24,7 @@ class BattleTeamPreview(CustomAction):
 
     def run(self, context: Context, argv: CustomAction.RunArg) -> CustomAction.RunResult:
         settings = context.get_node_data(argv.node_name)["attach"]
-        logger.info(team_preview(settings))
+        logger.debug(team_preview(settings))
         return self.RunResult(success=True)
 
 
@@ -47,6 +41,7 @@ class BattleTimer(CustomAction):
                 "战斗超时": {"attach": {"开始时间": now}}
             }))
 
-        start = context.get_node_data("战斗超时")["attach"]["开始时间"]
-        logger.info(f"【战斗】{argv.node_name}，用时 {now - start:.1f} 秒")
+        if context.get_anchor("战斗失败处理") != "轨道战斗失败":
+            start = context.get_node_data("战斗超时")["attach"]["开始时间"]
+            logger.info(f"{argv.node_name}，用时 {now - start:.1f} 秒")
         return self.RunResult(success=True)

@@ -1,75 +1,124 @@
 {
 	"option": {
-		"智能编队男主范围": {
-			"type": "select",
-			"label": "上阵男主范围",
-			"default_case": "所有男主都用",
+		"智能编队_更新思念数据库": {
+			"type": "switch",
+			"label": "更新思念数据库",
+			"default_case": "No",
+			"description": "获得新思念或提升练度后开启。首次缺档时会自动扫描。",
 			"cases": [
 				{
-					"name": "所有男主都用",
+					"name": "No",
 					"pipeline_override": {
 						"智能编队配置": {
 							"attach": {
-								"男主范围": "所有男主都用"
+								"更新思念数据库": false
 							}
 						}
 					}
 				},
 				{
-					"name": "指定男主",
+					"name": "Yes",
 					"pipeline_override": {
 						"智能编队配置": {
 							"attach": {
-								"男主范围": "指定男主"
+								"更新思念数据库": true
 							}
 						}
-					},
-					"option": ["智能编队指定男主"]
+					}
 				}
 			]
 		},
-		"智能编队指定男主": {
-			"type": "checkbox",
-			"label": "选择上阵男主",
-			"description": "可多选。当前队伍的男主在勾选范围内时才检查该队的月卡。",
-			"default_case": [],
+		"智能编队_思念档案": {
+			"type": "input",
+			"label": "思念档案",
+			"description": "手动填写档案名，留空使用默认档案。",
+			"inputs": [
+				{
+					"name": "思念档案",
+					"default": "",
+					"pipeline_type": "string"
+				}
+			],
+			"pipeline_override": {
+				"智能编队配置": {
+					"attach": {
+						"思念档案": "{思念档案}"
+					}
+				}
+			}
+		},
+		"智能编队_推荐芯核": {
+			"type": "switch",
+			"label": "自动推荐芯核",
+			"default_case": "No",
 			"cases": [
 				{
-					"name": "沈星回",
+					"name": "No",
 					"pipeline_override": {
 						"智能编队配置": {
 							"attach": {
-								"沈星回": true
+								"自动推荐芯核": false
 							}
 						}
 					}
 				},
 				{
-					"name": "黎深",
+					"name": "Yes",
 					"pipeline_override": {
 						"智能编队配置": {
 							"attach": {
-								"黎深": true
+								"自动推荐芯核": true
+							}
+						}
+					}
+				}
+			]
+		},
+		"智能编队_启用优先级": {
+			"type": "switch",
+			"label": "启用男主优先级",
+			"default_case": "No",
+			"cases": [
+				{
+					"name": "No",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"启用男主优先级": false
 							}
 						}
 					}
 				},
+				{
+					"name": "Yes",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"启用男主优先级": true
+							}
+						}
+					},
+					"option": [
+						"智能编队_男主顺位1",
+						"智能编队_男主顺位2",
+						"智能编队_男主顺位3",
+						"智能编队_男主顺位4",
+						"智能编队_男主顺位5"
+					]
+				}
+			]
+		},
+		"智能编队_男主顺位1": {
+			"type": "select",
+			"label": "第 1 顺位",
+			"default_case": "祁煜",
+			"cases": [
 				{
 					"name": "祁煜",
 					"pipeline_override": {
 						"智能编队配置": {
 							"attach": {
-								"祁煜": true
-							}
-						}
-					}
-				},
-				{
-					"name": "秦彻",
-					"pipeline_override": {
-						"智能编队配置": {
-							"attach": {
-								"秦彻": true
+								"男主顺位1": "祁煜"
 							}
 						}
 					}
@@ -79,120 +128,265 @@
 					"pipeline_override": {
 						"智能编队配置": {
 							"attach": {
-								"夏以昼": true
+								"男主顺位1": "夏以昼"
+							}
+						}
+					}
+				},
+				{
+					"name": "秦彻",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"男主顺位1": "秦彻"
+							}
+						}
+					}
+				},
+				{
+					"name": "黎深",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"男主顺位1": "黎深"
+							}
+						}
+					}
+				},
+				{
+					"name": "沈星回",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"男主顺位1": "沈星回"
 							}
 						}
 					}
 				}
 			]
 		},
-		"智能编队_优先成套日卡": {
-			"type": "switch",
-			"label": "优先成套日卡",
-			"default_case": "Yes",
-			"description": "预留选项。当前自动选卡只调整月卡，保留已上阵的日卡组合。",
+		"智能编队_男主顺位2": {
+			"type": "select",
+			"label": "第 2 顺位",
+			"default_case": "沈星回",
 			"cases": [
 				{
-					"name": "Yes",
+					"name": "祁煜",
 					"pipeline_override": {
 						"智能编队配置": {
 							"attach": {
-								"优先成套日卡": true
+								"男主顺位2": "祁煜"
 							}
 						}
 					}
 				},
 				{
-					"name": "No",
+					"name": "夏以昼",
 					"pipeline_override": {
 						"智能编队配置": {
 							"attach": {
-								"优先成套日卡": false
+								"男主顺位2": "夏以昼"
+							}
+						}
+					}
+				},
+				{
+					"name": "秦彻",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"男主顺位2": "秦彻"
+							}
+						}
+					}
+				},
+				{
+					"name": "黎深",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"男主顺位2": "黎深"
+							}
+						}
+					}
+				},
+				{
+					"name": "沈星回",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"男主顺位2": "沈星回"
 							}
 						}
 					}
 				}
 			]
 		},
-		"智能编队_优先匹配战场星谱": {
-			"type": "switch",
-			"label": "按星谱换月卡",
-			"default_case": "Yes",
-			"description": "开启后尝试用同级或更高等级的月卡补齐本关星谱。",
+		"智能编队_男主顺位3": {
+			"type": "select",
+			"label": "第 3 顺位",
+			"default_case": "黎深",
 			"cases": [
 				{
-					"name": "Yes",
+					"name": "祁煜",
 					"pipeline_override": {
 						"智能编队配置": {
 							"attach": {
-								"优先匹配战场星谱": true
+								"男主顺位3": "祁煜"
 							}
 						}
-					},
-					"option": ["智能编队_重新编队后推荐芯核"]
+					}
 				},
 				{
-					"name": "No",
+					"name": "夏以昼",
 					"pipeline_override": {
 						"智能编队配置": {
 							"attach": {
-								"优先匹配战场星谱": false
+								"男主顺位3": "夏以昼"
+							}
+						}
+					}
+				},
+				{
+					"name": "秦彻",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"男主顺位3": "秦彻"
+							}
+						}
+					}
+				},
+				{
+					"name": "黎深",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"男主顺位3": "黎深"
+							}
+						}
+					}
+				},
+				{
+					"name": "沈星回",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"男主顺位3": "沈星回"
 							}
 						}
 					}
 				}
 			]
 		},
-		"智能编队_失败后重新编队": {
-			"type": "switch",
-			"label": "失败后重新编队",
-			"default_case": "No",
-			"description": "预留选项，失败重试目前沿用轨道现有策略。",
+		"智能编队_男主顺位4": {
+			"type": "select",
+			"label": "第 4 顺位",
+			"default_case": "秦彻",
 			"cases": [
 				{
-					"name": "Yes",
+					"name": "祁煜",
 					"pipeline_override": {
 						"智能编队配置": {
 							"attach": {
-								"失败后重新编队": true
+								"男主顺位4": "祁煜"
 							}
 						}
 					}
 				},
 				{
-					"name": "No",
+					"name": "夏以昼",
 					"pipeline_override": {
 						"智能编队配置": {
 							"attach": {
-								"失败后重新编队": false
+								"男主顺位4": "夏以昼"
+							}
+						}
+					}
+				},
+				{
+					"name": "秦彻",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"男主顺位4": "秦彻"
+							}
+						}
+					}
+				},
+				{
+					"name": "黎深",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"男主顺位4": "黎深"
+							}
+						}
+					}
+				},
+				{
+					"name": "沈星回",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"男主顺位4": "沈星回"
 							}
 						}
 					}
 				}
 			]
 		},
-		"智能编队_重新编队后推荐芯核": {
-			"type": "switch",
-			"label": "重新编队后推荐芯核",
-			"default_case": "No",
-			"description": "仅在成功调整思念后比较游戏推荐方案。双队逐队评估，确认收益后才应用。",
+		"智能编队_男主顺位5": {
+			"type": "select",
+			"label": "第 5 顺位",
+			"default_case": "夏以昼",
 			"cases": [
 				{
-					"name": "Yes",
+					"name": "祁煜",
 					"pipeline_override": {
 						"智能编队配置": {
 							"attach": {
-								"重新编队后推荐芯核": true
+								"男主顺位5": "祁煜"
 							}
 						}
 					}
 				},
 				{
-					"name": "No",
+					"name": "夏以昼",
 					"pipeline_override": {
 						"智能编队配置": {
 							"attach": {
-								"重新编队后推荐芯核": false
+								"男主顺位5": "夏以昼"
+							}
+						}
+					}
+				},
+				{
+					"name": "秦彻",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"男主顺位5": "秦彻"
+							}
+						}
+					}
+				},
+				{
+					"name": "黎深",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"男主顺位5": "黎深"
+							}
+						}
+					}
+				},
+				{
+					"name": "沈星回",
+					"pipeline_override": {
+						"智能编队配置": {
+							"attach": {
+								"男主顺位5": "沈星回"
 							}
 						}
 					}

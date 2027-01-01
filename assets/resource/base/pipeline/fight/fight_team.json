@@ -12,7 +12,11 @@
 			"优先成套日卡": true,
 			"优先匹配战场星谱": true,
 			"失败后重新编队": false,
-			"重新编队后推荐芯核": false
+			"重新编队后推荐芯核": false,
+			"更新思念数据库": false,
+			"思念档案": "",
+			"自动推荐芯核": false,
+			"续战": false
 		},
 		"action": {
 			"type": "Custom",
@@ -22,6 +26,409 @@
 		},
 		"post_delay": 0,
 		"next": ["[Anchor]智能编队后续"]
+	},
+	"准备思念档案": {
+		"enabled": false,
+		"next": ["检查思念档案"]
+	},
+	"检查思念档案": {
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "BattleRosterSelect"
+			}
+		},
+		"next": ["思念档案进入总览", "[Anchor]思念档案准备后"]
+	},
+	"思念档案进入总览": {
+		"enabled": false,
+		"next": [
+			"扫描思念总览",
+			"[JumpBack]点击思念",
+			"[JumpBack]返回上一级页面",
+			"[JumpBack]导航回主页面"
+		]
+	},
+	"扫描思念总览": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					"思念页面确认",
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["全部"],
+								"roi": [71, 124, 164, 109]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["我的编队"],
+								"roi": [426, 1150, 247, 117]
+							}
+						}
+					}
+				]
+			}
+		},
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "BattleRosterSelect"
+			}
+		},
+		"next": ["保存思念档案"]
+	},
+	"思念档案切换布局": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					"思念页面确认",
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["我的编队"],
+								"roi": [426, 1150, 247, 117]
+							}
+						}
+					}
+				]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [406, 266, 8, 8]
+			}
+		},
+		"post_delay": 1800,
+		"timeout": 5000
+	},
+	"思念档案选择男主": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					"思念页面确认",
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["我的编队"],
+								"roi": [426, 1150, 247, 117]
+							}
+						}
+					}
+				]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [146, 171, 8, 8]
+			}
+		},
+		"post_delay": 1000,
+		"timeout": 5000
+	},
+	"思念档案初始化筛选": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					"思念页面确认",
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["我的编队"],
+								"roi": [426, 1150, 247, 117]
+							}
+						}
+					}
+				]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [617, 266, 8, 8]
+			}
+		},
+		"post_delay": 800,
+		"next": ["思念档案重置筛选"],
+		"timeout": 5000
+	},
+	"思念档案重置筛选": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["重置"],
+				"roi": [112, 954, 239, 108]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"next": ["思念档案应用筛选"],
+		"timeout": 5000
+	},
+	"思念档案打开筛选": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					"思念页面确认",
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["我的编队"],
+								"roi": [426, 1150, 247, 117]
+							}
+						}
+					}
+				]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [617, 266, 8, 8]
+			}
+		},
+		"post_delay": 800,
+		"next": ["思念档案属性筛选"],
+		"timeout": 5000
+	},
+	"思念档案属性筛选": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["思念筛选"],
+				"roi": [100, 211, 313, 93]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [231, 318, 8, 8]
+			}
+		},
+		"post_delay": 450,
+		"timeout": 5000
+	},
+	"思念档案勾选日冕": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["日冕"],
+				"roi": [127, 377, 171, 64]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [145, 405, 8, 8]
+			}
+		},
+		"post_delay": 350,
+		"timeout": 5000
+	},
+	"思念档案勾选月晖": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["月晖"],
+				"roi": [385, 377, 171, 64]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [403, 405, 8, 8]
+			}
+		},
+		"post_delay": 350,
+		"timeout": 5000
+	},
+	"思念档案勾选五星": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["五星"],
+				"roi": [127, 581, 171, 64]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [145, 609, 8, 8]
+			}
+		},
+		"post_delay": 350,
+		"timeout": 5000
+	},
+	"思念档案勾选四星": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["四星"],
+				"roi": [289, 581, 171, 64]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [307, 609, 8, 8]
+			}
+		},
+		"post_delay": 350,
+		"timeout": 5000
+	},
+	"思念档案应用筛选": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["确认"],
+				"roi": [369, 955, 233, 106]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [478, 1012, 8, 8]
+			}
+		},
+		"post_delay": 2500,
+		"next": ["思念档案返回总览"],
+		"timeout": 5000
+	},
+	"思念档案返回总览": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					"思念页面确认",
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["我的编队"],
+								"roi": [426, 1150, 247, 117]
+							}
+						}
+					}
+				]
+			}
+		},
+		"timeout": 5000
+	},
+	"思念档案回顶": {
+		"action": {
+			"type": "Swipe",
+			"param": {
+				"begin": [358, 395, 4, 4],
+				"end": [358, 1103, 4, 4],
+				"duration": 320
+			}
+		},
+		"post_delay": 300,
+		"timeout": 5000
+	},
+	"思念档案向下翻页": {
+		"action": {
+			"type": "Swipe",
+			"param": {
+				"begin": [358, 1134, 4, 4],
+				"end": [358, 814, 4, 4],
+				"duration": 1000
+			}
+		},
+		"post_delay": 1500,
+		"timeout": 5000
+	},
+	"思念档案换位翻页": {
+		"action": {
+			"type": "Swipe",
+			"param": {
+				"begin": [268, 1118, 4, 4],
+				"end": [268, 718, 4, 4],
+				"duration": 1000
+			}
+		},
+		"post_delay": 1500,
+		"timeout": 5000
+	},
+	"保存思念档案": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					"思念页面确认",
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["我的编队"],
+								"roi": [426, 1150, 247, 117]
+							}
+						}
+					}
+				]
+			}
+		},
+		"attach": {
+			"日卡": "",
+			"月卡": "",
+			"日卡待复核": [],
+			"月卡待复核": []
+		},
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "BattleRosterSelect"
+			}
+		},
+		"next": ["思念档案返回主页"]
+	},
+	"思念档案选择品质排序": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["等级", "星谱", "品质", "套装"],
+				"roi": [67, 637, 142, 61]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"timeout": 5000,
+		"next": ["思念档案点击品质"]
+	},
+	"思念档案点击品质": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["品质"],
+				"roi": [80, 800, 111, 90]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"timeout": 5000,
+		"post_delay": 2500
 	},
 	"智能编队选卡": {
 		"enabled": false,
@@ -59,8 +466,8 @@
 		"recognition": {
 			"type": "OCR",
 			"param": {
-				"roi": [95, 1090, 212, 111],
-				"expected": ["一键上阵"]
+				"roi": [80, 1077, 239, 133],
+				"expected": ["一?\\s*键\\s*上\\s*阵"]
 			}
 		}
 	},
@@ -68,15 +475,480 @@
 		"recognition": {
 			"type": "OCR",
 			"param": {
-				"roi": [442, 1180, 194, 55],
-				"expected": ["^确定$"]
+				"roi": [425, 1167, 228, 83],
+				"expected": ["确定"]
 			}
 		}
+	},
+	"智能编队编辑已关闭": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["智能编队面板", "智能编队未打开选卡页"]
+			}
+		}
+	},
+	"智能编队未打开选卡页": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["追击", "请选择上阵思念"],
+				"roi": [300, 930, 380, 345]
+			}
+		}
+	},
+	"智能编队打开选卡页": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["智能编队编辑已关闭"]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [365, 818, 54, 48]
+			}
+		},
+		"timeout": 4000,
+		"next": ["智能编队编辑已打开"]
+	},
+	"智能编队打开搭档页": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["智能编队编辑已关闭"]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [603, 399, 12, 12]
+			}
+		},
+		"post_delay": 1500
+	},
+	"智能编队保存搭档": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["确定"],
+				"roi": [285, 1118, 435, 162]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"timeout": 5000,
+		"post_delay": 1500,
+		"next": ["智能编队编辑已关闭"]
+	},
+	"智能编队选择日冕位": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["智能编队编辑已打开"]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [166, 265, 34, 32]
+			}
+		}
+	},
+	"智能编队选择月晖位": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["智能编队编辑已打开"]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [352, 268, 34, 32]
+			}
+		}
+	},
+	"智能编队保存编辑": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["智能编队编辑已打开"]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"timeout": 4000,
+		"next": ["智能编队编辑已关闭"]
+	},
+	"智能编队退出编辑": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["智能编队编辑已打开"]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [27, 56, 22, 28]
+			}
+		},
+		"timeout": 4000,
+		"next": ["智能编队确认放弃编辑", "智能编队编辑已关闭"]
+	},
+	"智能编队确认放弃编辑": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["智能编队放弃修改"]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"timeout": 4000,
+		"next": ["智能编队编辑已关闭"]
 	},
 	"智能编队卡面文字": {
 		"recognition": {
 			"type": "OCR",
 			"param": {}
 		}
+	},
+	"智能编队打开芯核推荐": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					"智能编队编辑已关闭",
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["推荐芯核"],
+								"roi": [90, 1180, 237, 72]
+							}
+						}
+					}
+				],
+				"box_index": 1
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"post_delay": 1500,
+		"timeout": 5000,
+		"next": ["智能编队芯核面板"]
+	},
+	"智能编队芯核面板": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["推荐芯核配置"],
+				"roi": [115, 150, 490, 70]
+			}
+		}
+	},
+	"智能编队取消芯核推荐": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					"智能编队芯核面板",
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["取消"],
+								"roi": [112, 1012, 495, 121]
+							}
+						}
+					}
+				],
+				"box_index": 1
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		}
+	},
+	"智能编队应用芯核方案": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					"智能编队芯核面板",
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["应用方案"],
+								"roi": [112, 1012, 495, 121]
+							}
+						}
+					}
+				],
+				"box_index": 1
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		}
+	},
+	"智能编队应用全部芯核": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					"智能编队芯核面板",
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["全部应用"],
+								"roi": [112, 1012, 495, 121]
+							}
+						}
+					}
+				],
+				"box_index": 1
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		}
+	},
+	"智能编队芯核应用提示": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["应用至\\s*全部编队", "应用至\\s*部分编队"],
+				"roi": [96, 477, 525, 122]
+			}
+		}
+	},
+	"智能编队确认应用芯核": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": ["智能编队芯核应用提示", "智能编队芯核确认按钮"],
+				"box_index": 1
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		}
+	},
+	"智能编队确认部分芯核": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["应用至\\s*部分编队"],
+								"roi": [96, 477, 525, 122]
+							}
+						}
+					},
+					"智能编队芯核确认按钮"
+				],
+				"box_index": 1
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		}
+	},
+	"智能编队芯核确认按钮": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["确定"],
+				"roi": [357, 613, 242, 118]
+			}
+		}
+	},
+	"智能编队取消应用芯核": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					"智能编队芯核应用提示",
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["取消"],
+								"roi": [115, 613, 235, 118]
+							}
+						}
+					}
+				],
+				"box_index": 1
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		}
+	},
+	"智能编队编辑空位": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["fight/orbit/编队编辑空位.png"],
+				"threshold": 0.82
+			}
+		}
+	},
+	"智能编队一键清空": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					"智能编队编辑已打开",
+					{
+						"recognition": {
+							"type": "TemplateMatch",
+							"param": {
+								"template": [
+									"fight/orbit/编队编辑一键清空.png"
+								],
+								"roi": [65, 1135, 90, 118],
+								"threshold": 0.82
+							}
+						}
+					}
+				],
+				"box_index": 1
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		},
+		"next": ["智能编队确认卸下全部"]
+	},
+	"智能编队确认卸下全部": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["卸下所有上阵思念"],
+								"roi": [145, 486, 445, 118]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["确定"],
+								"roi": [355, 605, 253, 126]
+							}
+						}
+					}
+				],
+				"box_index": 1
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {}
+		}
+	},
+	"智能编队放弃修改": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["思念上阵信息未保存"],
+								"roi": [100, 481, 520, 143]
+							}
+						}
+					},
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["确定"],
+								"roi": [355, 605, 253, 126]
+							}
+						}
+					}
+				],
+				"box_index": 1
+			}
+		}
+	},
+	"思念档案勾选三星": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["三星"],
+				"roi": [451, 581, 171, 64]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [469, 609, 8, 8]
+			}
+		},
+		"post_delay": 350,
+		"timeout": 5000
+	},
+	"思念档案返回主页": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					"思念页面确认",
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["我的编队"],
+								"roi": [426, 1150, 247, 117]
+							}
+						}
+					}
+				]
+			}
+		},
+		"timeout": 5000,
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [29, 55, 18, 30]
+			}
+		},
+		"post_delay": 1200,
+		"next": ["[Anchor]思念档案准备后"]
 	}
 }

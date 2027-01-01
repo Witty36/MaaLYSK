@@ -85,6 +85,10 @@ class BattleTeamSelect(CustomAction):
         override = {"recognition": {"type": "OCR", "param": param}}
         return context.run_recognition(name, frame, {name: override})
 
+    def run_step(self, context, node):
+        task = context.run_task(node)
+        return bool(task and task.status.succeeded)
+
     def wait_for(self, context, edit, timeout=4):
         until = monotonic() + timeout
         while monotonic() < until and not context.tasker.stopping:
@@ -99,6 +103,72 @@ class BattleTeamSelect(CustomAction):
                         return frame
             sleep(0.2)
         return None
+
+    def switch_team(self, context, index):
+        node = ("轨道重编切换第一队", "轨道重编切换第二队")[index]
+        if not self.run_step(context, node):
+            return False
+        # 切队时面板文字先出现，队号仍有白色闪光。只等选中态恢复，不重复点击。
+        until = monotonic() + 5
+        while not context.tasker.stopping and (remaining := until - monotonic()) > 0:
+            frame = self.wait_for(context, edit=False, timeout=remaining)
+            if frame is None:
+                break
+            hue, saturation, value = hsv_at(frame, (114, 167)[index], 715)
+            if 110 <= hue <= 160 and saturation >= 34 and value < 215:
+                return True
+            sleep(0.2)
+        if not context.tasker.stopping:
+            logger.warning(f"未确认切换到第{'一二'[index]}编队")
+        return False
+
+    def recover_team(self, context, *, cores=False):
+        """只关闭能确认身份的面板，未知页面不得点击或继续追击。"""
+        actions = (("智能编队芯核应用提示", "智能编队取消应用芯核"),
+                   ("智能编队芯核面板", "智能编队取消芯核推荐")) if cores else (
+                   ("智能编队放弃修改", "智能编队确认放弃编辑"),
+                   ("智能编队编辑已打开", "智能编队退出编辑"))
+        closed = set()
+        until = monotonic() + 6
+        while monotonic() < until and not context.tasker.stopping:
+            frame = self.frame(context)
+            if frame is None or frame.shape[:2] != (1280, 720):
+                sleep(0.2)
+                continue
+            for marker, action in actions:
+                hit = context.run_recognition(marker, frame)
+                if hit and hit.hit:
+                    if action not in closed:
+                        closed.add(action)
+                        self.run_step(context, action)
+                    break
+            else:
+                ready = context.run_recognition("轨道编队追击", frame)
+                if ready and ready.hit:
+                    return True
+            sleep(0.25)
+        if not context.tasker.stopping:
+            logger.warning("未能返回编队页面，停止挑战")
+        return False
+
+    def verify_teams(self, context, dual, resume):
+        """复查已保存或沿用的队伍。续战只检查当前第二队。"""
+        teams = (1,) if resume else (0, 1) if dual else (0,)
+        for index in teams:
+            if context.tasker.stopping:
+                return False
+            if dual and not resume and not self.switch_team(context, index):
+                return False
+            frame = self.wait_for(context, edit=False)
+            if frame is None:
+                logger.warning("未确认编队页面，停止挑战")
+                return False
+            ready = context.run_recognition("轨道编队追击", frame)
+            empty = context.run_recognition("轨道编队空位提示", frame)
+            if not ready or not ready.hit or empty is None or empty.hit:
+                logger.warning(f"未确认第{'一二'[index]}编队可出战，停止挑战")
+                return False
+        return True
 
     def candidates(self, context, frame):
         labels = self.read(context, "智能编队卡面文字", frame, roi=[96, 845, 542, 224],

@@ -7,6 +7,7 @@ import numpy as np
 from maa.agent.agent_server import AgentServer
 from maa.custom_action import CustomAction
 from utils import logger
+from utils.logger import plain
 
 
 FLOOR = re.compile(r"(?:试炼关卡|综合试炼)\s*([0-9Oo]{3})(?![0-9Oo])")
@@ -37,7 +38,8 @@ def wave_rows(frame, results):
         gold = (r >= 190) & (g >= 135) & (r - g >= 15) & (g - b >= 40)
         spans = np.flatnonzero(np.diff(np.r_[False, gold.sum(axis=0) >= 2, False]))
         counts = [np.count_nonzero(gold[:, left:right]) for left, right in zip(spans[::2], spans[1::2])]
-        stars = sum(n >= 35 for n in counts)
+        # 星数会写入 Pipeline 的 attach，必须是可序列化的 Python 整数。
+        stars = sum(1 for n in counts if n >= 35)
         confirmed = all(n >= 35 or n <= 10 for n in counts)
         rows[level] = WaveRow(level, stars if 1 <= stars <= 3 and confirmed else None)
     return rows
@@ -112,7 +114,7 @@ class WaveStarPage(CustomAction):
             if toward_top or (not all_cleared_rows_seen and (passes >= 64 or not complete)):
                 logger.warning("波动楼层列表扫描不完整，结束本轮补星")
             else:
-                logger.info("本轮没有待补的 1～2 星楼层")
+                plain("波动轨道没有其他可补星的楼层" if attempted else "波动轨道没有可补星的楼层")
             next_nodes = ["波动补星关闭列表"]
         else:
             next_nodes = ["波动补星列表向上" if toward_top else "波动补星列表向下"]

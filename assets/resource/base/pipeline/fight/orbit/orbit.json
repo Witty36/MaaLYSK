@@ -1,5 +1,11 @@
 {
 	"进入深空轨道": {
+		"anchor": {
+			"思念档案准备后": "选择试炼类型"
+		},
+		"next": ["准备思念档案", "选择试炼类型"]
+	},
+	"选择试炼类型": {
 		"next": ["进入轨道选择"]
 	},
 	"进入轨道选择": {
@@ -14,12 +20,39 @@
 		"next": [
 			"选择轨道",
 			"[JumpBack]退出牵绊度提升popop",
+			"[JumpBack]轨道退出编队页",
 			"[JumpBack]返回轨道选择",
 			"点击轨道入口",
 			"[JumpBack]点击作战",
 			"[JumpBack]返回上一级页面",
 			"[JumpBack]导航回主页面"
 		]
+	},
+	"轨道退出编队页": {
+		"recognition": {
+			"type": "And",
+			"param": {
+				"all_of": [
+					"轨道编队操作栏",
+					{
+						"recognition": {
+							"type": "OCR",
+							"param": {
+								"expected": ["属性详情"],
+								"roi": [545, 33, 175, 78]
+							}
+						}
+					}
+				]
+			}
+		},
+		"action": {
+			"type": "Click",
+			"param": {
+				"target": [29, 57, 19, 25]
+			}
+		},
+		"post_delay": 1600
 	},
 	"点击轨道入口": {
 		"recognition": {
@@ -233,10 +266,20 @@
 					},
 					{
 						"recognition": {
-							"type": "OCR",
+							"type": "Or",
 							"param": {
-								"expected": ["^追击"],
-								"roi": [340, 1054, 326, 210]
+								"any_of": [
+									"轨道从第二场追击",
+									{
+										"recognition": {
+											"type": "OCR",
+											"param": {
+												"expected": ["^追击"],
+												"roi": [340, 1054, 326, 210]
+											}
+										}
+									}
+								]
 							}
 						}
 					}
@@ -277,6 +320,8 @@
 		},
 		"timeout": 60000,
 		"next": [
+			"[JumpBack]战斗空白处跳过",
+			"[JumpBack]战斗机制说明关闭",
 			"[JumpBack]退出牵绊度提升popop",
 			"轨道次数已用尽",
 			"轨道今日未开放",
@@ -340,9 +385,6 @@
 		"next": ["[Anchor]当前轨道"]
 	},
 	"轨道战斗胜利": {
-		"focus": {
-			"Node.Action.Succeeded": "轨道战斗胜利"
-		},
 		"anchor": {
 			"轨道结算操作": "轨道胜利结算"
 		},
@@ -360,9 +402,6 @@
 		"next": ["进入下一关战斗", "轨道退出本关"]
 	},
 	"轨道战斗失败": {
-		"focus": {
-			"Node.Action.Succeeded": "轨道战斗失败"
-		},
 		"anchor": {
 			"轨道结算操作": "轨道失败结算"
 		},
@@ -377,11 +416,12 @@
 			"type": "DoNothing",
 			"param": {}
 		},
-		"next": ["轨道退出本关", "战斗再次挑战"]
+		"next": ["轨道退出本关"]
 	},
 	"轨道检查挑战次数": {
 		"attach": {
-			"失败": 1,
+			"失败": 2,
+			"通关上限": 0,
 			"楼层": 0
 		},
 		"action": {
@@ -402,9 +442,6 @@
 			"param": {}
 		},
 		"enabled": false,
-		"focus": {
-			"Node.Action.Succeeded": "轨道挑战已达上限"
-		},
 		"next": ["轨道退出结算"]
 	},
 	"轨道退出结算": {
@@ -435,14 +472,14 @@
 			"param": {}
 		},
 		"post_delay": 2200,
-		"next": ["轨道等待换场"],
-		"focus": {
-			"Node.Action.Succeeded": "退出结算，返回轨道"
-		}
+		"next": ["轨道等待换场"]
 	},
 	"轨道结束": {
-		"focus": {
-			"Node.Action.Succeeded": "轨道挑战结束"
+		"action": {
+			"type": "Custom",
+			"param": {
+				"custom_action": "OrbitCount"
+			}
 		}
 	},
 	"轨道编队分流": {
@@ -453,5 +490,52 @@
 			"轨道空队未上阵",
 			"轨道关卡追击"
 		]
+	},
+	"轨道结算奖励": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["(?:红钻|极空许愿券|金币)\\s*[x×]?\\s*[0-9,，]+"],
+				"roi": [170, 190, 960, 355]
+			}
+		}
+	},
+	"轨道首通标志": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["首次通关"],
+				"roi": [170, 356, 960, 188]
+			}
+		}
+	},
+	"轨道结算红钻图标": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["fight/orbit/结算红钻.png"],
+				"roi": [220, 300, 910, 175],
+				"threshold": 0.87
+			}
+		}
+	},
+	"轨道结算金币图标": {
+		"recognition": {
+			"type": "TemplateMatch",
+			"param": {
+				"template": ["fight/orbit/结算金币.png"],
+				"roi": [220, 300, 910, 175],
+				"threshold": 0.87
+			}
+		}
+	},
+	"轨道结算物品数量": {
+		"recognition": {
+			"type": "OCR",
+			"param": {
+				"expected": ["^[0-9]+(?:[,，][0-9]{3})*$"],
+				"roi": [220, 386, 910, 76]
+			}
+		}
 	}
 }

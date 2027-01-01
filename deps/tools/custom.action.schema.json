@@ -78,7 +78,7 @@
     },
     "BattleRosterSelect": {
       "properties": {
-        "custom_action": {"const": "BattleRosterSelect", "description": "翻页扫描月卡，计算当前关卡各队的替换方案。"}
+        "custom_action": {"const": "BattleRosterSelect", "description": "在思念总览分组扫描四星和五星思念，或使用现有档案为当前战斗编队。"}
       },
       "required": ["custom_action"]
     },

@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "agent"))
 from custom.action import battle as battle_action, battle_cores, battle_roster, battle_team, orbit, orbit_wave, general
 from custom.reco import battle
+from custom.action import battle_score
 
 
 class BattleTest(unittest.TestCase):
@@ -159,43 +160,41 @@ class TeamOptionsTest(unittest.TestCase):
         for name in ("开放轨道编队方式", "定向轨道编队方式"):
             option = self.options[name]
             self.assertEqual(option["default_case"], "空队一键上阵")
-            modes = {"空队一键上阵": (True, True, False), "智能编队": (True, False, True),
+            modes = {"空队一键上阵": (True, True, False), "智能编队": (True, True, True),
                      "保留现有编队": (False, False, False)}
             for case in option["cases"]:
                 override = case["pipeline_override"]
+                self.assertNotIn("智能编队核对账号", override)
                 self.assertEqual(tuple(override[key]["enabled"] for key in
                                        ("轨道调整编队", "轨道空队一键上阵", "智能编队选卡")),
                                  modes[case["name"]])
             children = self.choose(name, "智能编队")
             self.assertTrue(self.node["enabled"])
-            self.assertEqual("智能编队男主范围" in children, name == "开放轨道编队方式")
-            core = "智能编队_重新编队后推荐芯核"
-            self.assertNotIn(core, children)
-            self.assertNotIn("智能编队_优先成套日卡", children)
-            self.assertNotIn("智能编队_失败后重新编队", children)
-            self.assertEqual(self.choose("智能编队_优先匹配战场星谱", "Yes"), [core])
-            self.assertEqual(self.choose("智能编队_优先匹配战场星谱", "No"), [])
-            self.choose("智能编队_优先匹配战场星谱", "Yes")
-            for key in children:
-                if key.startswith("智能编队_"):
-                    self.assertEqual(self.node["attach"][key.split("_")[1]],
-                                     self.options[key]["default_case"] == "Yes")
+            self.assertEqual("智能编队_启用优先级" in children, name == "开放轨道编队方式")
+            refresh = "智能编队_更新思念数据库"
+            self.assertEqual(children[:3], ["智能编队_思念档案", refresh, "智能编队_推荐芯核"])
+            self.assertEqual(self.options[refresh]["default_case"], "No")
+            self.assertFalse(self.node["attach"]["更新思念数据库"])
+            for value in ("Yes", "No"):
+                self.assertEqual(self.choose(refresh, value), [])
+                self.assertEqual(self.node["attach"]["更新思念数据库"], value == "Yes")
+                self.assertTrue(self.node["attach"]["优先匹配战场星谱"])
+                self.assertFalse(self.node["attach"]["重新编队后推荐芯核"])
             self.assertEqual(self.choose(name, "保留现有编队"), [])
             self.assertFalse(self.node["enabled"])
 
-    def test_multi_select_and_reset(self):
+    def test_priority_options_write_distinct_attach_fields(self):
         self.choose("开放轨道编队方式", "智能编队")
-        self.assertEqual(self.choose("智能编队男主范围", "指定男主"), ["智能编队指定男主"])
-        settings = self.node["attach"]
-        self.assertIn("未选择男主", battle_action.team_preview(settings))
-        for male in ("祁煜", "夏以昼"):
-            self.choose("智能编队指定男主", male)
-        self.choose("智能编队_重新编队后推荐芯核", "Yes")
-        preview = battle_action.team_preview(settings)
-        self.assertIn("祁煜、夏以昼", preview)
-        self.assertIn("重新编队后推荐芯核", preview)
-        self.choose("智能编队男主范围", "所有男主都用")
-        self.assertNotIn("祁煜", battle_action.team_preview(settings))
+        children = self.choose("智能编队_启用优先级", "Yes")
+        self.assertEqual(len(children), 5)
+        for child in children:
+            self.choose(child, self.options[child]["default_case"])
+        self.assertEqual(battle_roster.male_order(self.node["attach"]),
+                         ("祁煜", "沈星回", "黎深", "秦彻", "夏以昼"))
+        self.choose(children[0], "夏以昼")
+        order = battle_roster.male_order(self.node["attach"])
+        self.assertEqual(order[0], "夏以昼")
+        self.assertEqual(len(set(order)), 5)
 
     def test_directional_rotation(self):
         self.choose("定向轨道编队方式", "智能编队")
@@ -209,15 +208,151 @@ class TeamOptionsTest(unittest.TestCase):
             ctx.get_anchor.return_value = "确认定向轨道_" + male
             self.assertTrue(orbit.OrbitFloor().run(ctx, args).success)
             self.node["attach"].update(ctx.override_pipeline.call_args.args[0]["智能编队配置"]["attach"])
-            with patch.object(battle_action.logger, "info") as log:
+            with patch.object(battle_action.logger, "debug") as log:
                 self.assertTrue(battle_action.BattleTeamPreview().run(ctx, args).success)
-                log.assert_called_once_with(f"智能编队，{male}，按星谱换月卡")
+                log.assert_called_once_with(f"智能编队，{male}")
 
     def test_team_log_values_are_readable(self):
         self.assertEqual(battle_roster.format_spectrum(Counter({"绿": 4, "粉": 1, None: 1})),
                          "绿 4、粉 1、未识别 1")
         self.assertEqual(battle_cores.format_gain(0.047), "+4.7%")
         self.assertEqual(battle_cores.format_gain(None), "未确认")
+
+    def test_temple_pair_unlocks_tide_partner(self):
+        suns = {f"祁煜神殿{i}": {"星级": 5} for i in range(2)}
+        partner = battle_score.best_partner("祁煜", suns)
+        self.assertEqual(partner, battle_score.MythPartner(2, "hp", "潮汐之神"))
+
+    def test_orbit_partner_attribute_window(self):
+        def pair(prefix):
+            return {f"祁煜{prefix}{n}": {"星级": 5} for n in range(2)}
+
+        suns = {**pair("深海"), **pair("神殿"), **pair("雾海"), **pair("玄面")}
+        for mode in ("稳定轨道", "定向轨道", "波动轨道"):
+            for prefix, expected in (("深海", 4), ("神殿", 4), ("雾海", 3), ("玄面", 4)):
+                self.assertEqual(battle_score.best_partner("祁煜", suns, pair(prefix), mode).tier, expected)
+        self.assertEqual(battle_score.best_partner("祁煜", suns, pair("雾海"), "高级锦标赛").tier, 4)
+        table = battle_score.scoring_data()[1]["祁煜"]
+        future = {"五代": battle_score.MythPartner(5, "def", "测试搭档"),
+                  "四代": battle_score.MythPartner(4, "hp", "测试搭档四")}
+        with patch.dict(table, future):
+            suns.pop("祁煜玄面1")
+            suns.update({**pair("四代"), **pair("五代")})
+            for prefix, expected in (("深海", 5), ("神殿", 4), ("雾海", 5), ("四代", 4), ("五代", 5)):
+                self.assertEqual(battle_score.best_partner("祁煜", suns, pair(prefix), "波动轨道").tier, expected)
+
+    def test_multi_team_targets(self):
+        score = battle_score.allocation_score
+        for mode in ("稳定轨道", "波动轨道", "定向轨道"):
+            weights = battle_score.load_weights(mode)
+            self.assertGreater(score({0: 2000, 1: 2400}, weights), score({0: 2200, 1: 2200}, weights))
+            self.assertGreater(score({0: 2000, 1: 2400}, weights), score({0: 1200, 1: 3200}, weights))
+            self.assertGreater(score({0: 2300, 1: 2400}, weights), score({0: 2000, 1: 2400}, weights))
+        weights = battle_score.load_weights("高级锦标赛")
+        self.assertGreater(score({0: 2000, 1: 2000, 2: 2000}, weights),
+                           score({0: 1800, 1: 2000, 2: 2200}, weights))
+
+    def test_independent_teams_skip_weighting(self):
+        group = {"日卡": {}, "月卡": {}}
+        for color, level in (("绿", 80), ("粉", 65), ("蓝", 70)):
+            for kind, count in (("日卡", 2), ("月卡", 4)):
+                for n in range(count):
+                    group[kind][f"祁煜{color}{kind}{n}"] = {"星级": 5, "等级": level, "星谱": color}
+        people = {"祁煜": group}
+        for colors, mode in (("绿粉", "定向轨道"), ("绿粉蓝", "高级锦标赛")):
+            charts = {i: Counter({color: 6}) for i, color in enumerate(colors)}
+            with patch.object(battle_score, "allocation_score", side_effect=AssertionError("无重卡不应加权")):
+                plan = battle_score.detail_lineups(people, charts, {"限定男主": "祁煜"}, 0, mode)
+            self.assertEqual(len(plan), len(colors))
+            for i, male, team in plan:
+                self.assertEqual(team, battle_score.archive_lineups(people, charts[i], mode=mode)[male][1])
+
+    def test_multi_team_allocation_and_resume(self):
+        def cards(count):
+            return {f"祁煜{i:02}": {"星级": 5, "等级": 80 - 5 * i, "星谱": "绿"} for i in range(count)}
+
+        people = {"祁煜": {"日卡": cards(6), "月卡": {k + "月": v for k, v in cards(12).items()}}}
+        chart = Counter({"绿": 6})
+        for size, mode in ((2, "波动轨道"), (3, "高级锦标赛")):
+            charts = {i: chart for i in range(size)}
+            with patch.object(battle_score, "allocation_score", wraps=battle_score.allocation_score) as score:
+                plan = battle_score.detail_lineups(people, charts, {}, 0, mode)
+                self.assertTrue(score.called)
+            self.assertEqual(len(plan), size)
+            self.assertEqual(len({name for _, _, team in plan for group in team.values() for name in group}), 6 * size)
+            retry = battle_score.detail_lineups(people, charts, {}, 1, mode)
+            self.assertEqual(sorted(plan), sorted(retry))
+        resume = battle_score.detail_lineups(people, {1: chart}, {}, 0, "波动轨道")
+        self.assertEqual([i for i, _, _ in resume], [1])
+
+    def test_reference_set_bonus_and_shared_card_plan(self):
+        def cards(prefix, count, color):
+            return {f"祁煜{prefix}{i}": {"等级": 80, "星级": 5, "星谱": color} for i in range(count)}
+
+        suns = {**cards("雾海", 2, "黄"), **cards("玄面", 2, "红")}
+        moons = cards("月晖", 8, "紫")
+        archive = {"祁煜": {"日卡": suns, "月卡": moons}}
+        wanted = {"黄": 2, "紫": 4}
+        _, plan = battle_roster.archive_lineups(archive, wanted)["祁煜"]
+        self.assertEqual(set(plan["日卡"]), set(cards("雾海", 2, "黄")))
+        teams = [
+            {"archive": archive, "wanted": {"红": 2, "紫": 4}, "equipped": [*cards("玄面", 2, "红"), *list(moons)[:4]]},
+            {"archive": archive, "wanted": wanted, "equipped": [*cards("雾海", 2, "黄"), *list(moons)[4:]]},
+        ]
+        result = battle_roster.joint_lineups(teams, {"限定男主": "祁煜"}, prefer_second=True)
+        self.assertEqual([index for index, _, _ in result], [1, 0])
+        allocations = [{name for group in lineup.values() for name in group} for _, _, lineup in result]
+        self.assertEqual(len(allocations[0] & allocations[1]), 0)
+
+    def test_archive_lineup_skips_three_star_cards_left_in_old_archive(self):
+        archive = {
+            "祁煜": {
+                "日卡": {
+                    "祁煜心晴游戏": {"等级": 20, "星级": 4, "星谱": "黄"},
+                    "祁煜没有生气": {"等级": 1, "星级": 3, "星谱": "蓝"},
+                    "祁煜玄面无相": {"等级": 80, "星级": 5, "星谱": "红"},
+                },
+                "月卡": {
+                    **{f"祁煜月{i}": {"等级": 80, "星级": 5, "星谱": "黄"} for i in range(4)},
+                    "祁煜三星月卡": {"等级": 1, "星级": 3, "星谱": "蓝"},
+                },
+            },
+        }
+        _, plan = battle_roster.archive_lineups(archive, {"黄": 5, "蓝": 1})["祁煜"]
+        self.assertNotIn("祁煜没有生气", plan["日卡"])
+        self.assertNotIn("祁煜三星月卡", plan["月卡"])
+
+    def test_borrowed_partner_does_not_inherit_pair_rank(self):
+        def card(color, rank=0):
+            return {"等级": 80, "星级": 5, "星谱": color, "阶数": rank}
+
+        xuanmian = {"祁煜玄面无相": card("红"), "祁煜玄面昭昭": card("红")}
+        wuhai = {"祁煜雾海神临": card("黄", 3), "祁煜雾海离歌": card("黄", 3)}
+        moons = {"祁煜秘焰沸腾": card("粉", 3), "祁煜隐秘日出": card("粉", 3),
+                 "祁煜步步向晚晴": card("蓝"), "祁煜甜野极驰": card("蓝")}
+        archive = {"祁煜": {"日卡": {**xuanmian, **wuhai}, "月卡": moons}}
+        wanted = {"蓝": 4, "粉": 2}
+
+        self.assertEqual(battle_roster.best_partner("祁煜", {**xuanmian, **wuhai}).identity, "赤霄武神")
+        self.assertEqual(battle_roster.best_partner("祁煜", wuhai).identity, "利莫里亚海神")
+        score, plan = battle_roster.archive_lineups(archive, wanted)["祁煜"]
+        self.assertEqual(plan["日卡"], xuanmian)
+        self.assertAlmostEqual(score, 2650.7340288)
+        score, _ = battle_roster.archive_lineups(archive, wanted, reserved=wuhai)["祁煜"]
+        self.assertAlmostEqual(score, 2650.7340288)
+        score, _ = battle_roster.archive_lineups(archive, wanted, reserved=xuanmian)["祁煜"]
+        self.assertAlmostEqual(score, 2596.87296)
+
+    def test_same_attribute_requires_native_partner_for_rank_bonus(self):
+        card = {"等级": 80, "星级": 5, "阶数": 3, "星谱": "紫"}
+        pair = [("祁煜深海成诺", card), ("祁煜深海醉金", card)]
+        moons = [(str(i), card) for i in range(4)]
+        weights = battle_score.load_weights("波动轨道")
+        partners = battle_score.scoring_data()[1]["祁煜"]
+        base = 6 * 220 * 1.15 * 1.18 * 1.06
+        for name, tier, bonus in (("深海", 1.08, 1.13), ("玄面", 1.32, 1.0)):
+            score = battle_score.lineup_power("祁煜", pair, moons, Counter(), partners[name], weights)
+            self.assertAlmostEqual(score, base * tier * bonus)
 
 
 class OrbitTest(unittest.TestCase):
@@ -260,7 +395,7 @@ class OrbitTest(unittest.TestCase):
             self.assertTrue(general.WeeklySchedule().run(ctx, self.schedule_args).success)
             log.assert_not_called()
         self.assertEqual(self.nodes["选择定向轨道_沈星回"]["focus"],
-                         {"Node.Action.Succeeded": "选择定向轨道·沈星回"})
+                         {"Node.Action.Succeeded": "选择定向轨道_沈星回"})
 
     def test_focus_reports_the_matching_event(self):
         self.assertEqual(self.nodes["轨道空队一键上阵"]["focus"],
@@ -295,7 +430,8 @@ class OrbitTest(unittest.TestCase):
         ctx.override_pipeline.return_value = True
         args = SimpleNamespace(node_name="波动补星读表")
         self.assertTrue(orbit_wave.WaveStarPage().run(ctx, args).success)
-        changes = ctx.override_pipeline.call_args.args[0]
+        changes = json.loads(json.dumps(ctx.override_pipeline.call_args.args[0], ensure_ascii=False))
+        self.assertEqual(changes["波动补星读表"]["attach"]["原星数"], 1)
         self.assertEqual(changes["波动补星读表"]["next"], ["波动补星跳转楼层"])
         self.assertEqual(changes["波动补星读表"]["attach"]["已尝试楼层"], [1])
         for name in ("波动补星跳转楼层", "波动补星地图目标楼层", "波动补星详情楼层"):
@@ -305,11 +441,15 @@ class OrbitTest(unittest.TestCase):
     def test_wave_star_option_uses_list_instead_of_progress_entry(self):
         task = json.loads((ROOT / "assets/resource/tasks/Fight_Orbit.json").read_bytes())
         modes = task["option"]["开放轨道模式"]["cases"]
-        self.assertNotIn("option", modes[0])
+        self.assertEqual(modes[0]["option"], ["开放轨道通关上限"])
         self.assertEqual(modes[1]["option"], ["波动轨道玩法"])
         modes = task["option"]["波动轨道玩法"]
         self.assertEqual(modes["default_case"], "继续挑战")
-        changes = next(c["pipeline_override"] for c in modes["cases"] if c["name"] == "补星")
+        cases = {case["name"]: case for case in modes["cases"]}
+        self.assertEqual(cases["继续挑战"]["option"], ["开放轨道通关上限"])
+        self.assertNotIn("option", cases["补星"])
+        changes = cases["补星"]["pipeline_override"]
+        self.assertEqual(changes["轨道检查挑战次数"]["attach"], {"通关上限": 0})
         self.assertFalse(changes["进入开放轨道·波动"]["enabled"])
         self.assertTrue(changes["波动补星打开列表"]["enabled"])
         self.assertIn("波动补星打开列表", changes["轨道等待换场"]["next"])
@@ -318,7 +458,8 @@ class OrbitTest(unittest.TestCase):
         interface = json.loads((ROOT / "assets/resource/tasks/Fight_Orbit.json").read_bytes())
         task, = interface["task"]
         entry = task["entry"]
-        self.assertEqual(self.nodes[entry]["next"], ["进入轨道选择"])
+        self.assertEqual(self.nodes[entry]["next"], ["准备思念档案", "选择试炼类型"])
+        route = self.nodes[entry]["anchor"]["思念档案准备后"]
         options = interface["option"]["轨道类型"]
         expected = {
             "开放轨道": ("进入轨道选择", ["开放轨道模式", "开放轨道编队方式"]),
@@ -326,7 +467,7 @@ class OrbitTest(unittest.TestCase):
         }
         for case in options["cases"]:
             target, options = expected[case["name"]]
-            self.assertEqual(case["pipeline_override"][entry]["next"], [target])
+            self.assertEqual(case["pipeline_override"][route]["next"], [target])
             self.assertEqual(case["option"], options)
 
     def test_weekday_reset(self):
@@ -438,6 +579,36 @@ class OrbitTest(unittest.TestCase):
             self.assertEqual(ctx.clear_hit_count.called, bool(victory and losses))
             self.assertEqual(ctx.override_pipeline.call_args.args[0]["轨道达到上限"]["enabled"], stop)
 
+    def test_open_floor_limit_counts_successful_floors_only(self):
+        for track in ("确认开放轨道·稳定", "确认开放轨道·波动"):
+            for limit, won, stop in [(0, True, False), (3, True, False), (2, False, False), (2, True, True)]:
+                ctx = Mock()
+                ctx.get_node_data.return_value = {
+                    "enabled": False, "attach": {"失败": 2, "楼层": 30, "累计通关": 1, "通关上限": limit},
+                }
+                ctx.get_anchor.side_effect = {"当前轨道": track, "轨道结算操作": "轨道胜利结算" if won else "轨道失败结算"}.get
+                ctx.get_hit_count.return_value = int(not won)
+                ctx.override_pipeline.return_value = True
+                args = SimpleNamespace(node_name="轨道检查挑战次数")
+                self.assertTrue(orbit.OrbitCount().run(ctx, args).success)
+                changes = ctx.override_pipeline.call_args.args[0]
+                self.assertEqual(changes["轨道达到上限"]["enabled"], stop)
+                self.assertEqual(changes[args.node_name]["attach"]["累计通关"], 1 + int(won))
+                if stop:
+                    self.assertNotIn("轨道胜利结算", changes)
+
+    def test_wave_times(self):
+        ctx = Mock()
+        node = ctx.tasker.get_latest_node.return_value
+        for texts, expected in [
+            (["战斗胜利", "战斗用时：63秒"], (63,)),
+            (["01半场用时", "60秒", "02半场用时79秒"], (60, 79)),
+            (["02半场用时79秒"], ()),
+            (["战斗胜利", "退出"], ()),
+        ]:
+            node.recognition.raw_detail = [{"detail": {"all": [{"text": t} for t in texts]}}]
+            self.assertEqual(orbit.wave_times(ctx), expected)
+
     def test_orbit_floor_and_team(self):
         self.assertEqual(orbit.orbit_floor("40.综合试炼|"), 0)
         self.assertEqual(orbit.orbit_floor("-020.综合试炼"), 20)
@@ -449,6 +620,69 @@ class OrbitTest(unittest.TestCase):
         self.assertTrue(orbit.double_team(5, "", True))
         self.assertEqual(orbit.orbit_floor("试炼关卡"), 0)
 
+    def test_resume_skips_cleared_team(self):
+        ctx = Mock()
+        ctx.tasker.stopping = False
+        ctx.get_anchor.return_value = "确认开放轨道·波动"
+        ctx.get_node_data.return_value = {"enabled": True}
+        ctx.run_recognition.side_effect = [
+            SimpleNamespace(hit=True, filtered_results=[SimpleNamespace(text="015 综合试炼")]),
+            SimpleNamespace(hit=True),
+            SimpleNamespace(hit=True),
+        ]
+        ctx.override_pipeline.return_value = True
+        self.assertTrue(orbit.OrbitFloor().run(ctx, SimpleNamespace()).success)
+        patchset = ctx.override_pipeline.call_args.args[0]
+        self.assertFalse(patchset["轨道选择第一队"]["enabled"])
+        self.assertTrue(patchset["轨道选择续战队"]["enabled"])
+        self.assertTrue(patchset["智能编队配置"]["attach"]["续战"])
+        self.assertEqual(self.nodes["轨道失败结算"]["next"], ["轨道退出本关"])
+        self.assertIn("[JumpBack]战斗空白处跳过", self.nodes["轨道等待换场"]["next"])
+
+    def test_detail_spectra_reads_both_team_rows_and_only_02_when_resuming(self):
+        frame = np.zeros((1280, 720, 3), dtype=np.uint8)
+        ctx = Mock()
+        ctx.run_recognition.return_value = SimpleNamespace(hit=True, filtered_results=[
+            SimpleNamespace(box=(370, 942, 70, 22)),
+            SimpleNamespace(box=(370, 770, 72, 21)),
+        ])
+        for y, colors in ((780, [(70, 255, 70)] * 4 + [(25, 25, 255)] * 2),
+                          (953, [(165, 40, 255)] * 4 + [(255, 110, 30)] * 2)):
+            for x, color in zip(range(476, 607, 26), colors):
+                frame[y-5:y+6, x-5:x+6] = color
+        self.assertEqual(orbit.detail_spectra(ctx, frame, True, False),
+                         {0: Counter({"绿": 4, "红": 2}), 1: Counter({"粉": 4, "蓝": 2})})
+        self.assertEqual(orbit.detail_spectra(ctx, frame, True, True), {1: Counter({"粉": 4, "蓝": 2})})
+
+    def test_detail_spectrum_keeps_pale_pink_and_rejects_unreadable_icons(self):
+        frame = np.zeros((1280, 720, 3), dtype=np.uint8)
+        ctx = Mock()
+        ctx.run_recognition.return_value = SimpleNamespace(hit=True, filtered_results=[
+            SimpleNamespace(box=(370, 770, 72, 20)),
+        ])
+        colors = [(249, 229, 252)] * 4 + [(255, 110, 30)] * 2
+        for x, color in zip(range(476, 607, 26), colors):
+            frame[773:788, x-8:x+9] = color
+        self.assertEqual(orbit.detail_spectra(ctx, frame, False, False),
+                         {0: Counter({"粉": 4, "蓝": 2})})
+        frame[773:788, 468:485] = 250
+        self.assertEqual(orbit.detail_spectra(ctx, frame, False, False), {})
+
+    def test_locked_first_team_is_resume_when_button_ocr_misses(self):
+        ctx = Mock()
+        ctx.tasker.stopping = False
+        ctx.get_anchor.return_value = "确认开放轨道·稳定"
+        ctx.get_node_data.return_value = {"enabled": True}
+        ctx.run_recognition.side_effect = [
+            SimpleNamespace(hit=True, filtered_results=[SimpleNamespace(text="150 综合试炼")]),
+            SimpleNamespace(hit=True), None, SimpleNamespace(hit=True),
+        ]
+        ctx.override_pipeline.return_value = True
+        self.assertTrue(orbit.OrbitFloor().run(ctx, SimpleNamespace()).success)
+        changes = ctx.override_pipeline.call_args.args[0]
+        self.assertFalse(changes["轨道选择第一队"]["enabled"])
+        self.assertTrue(changes["轨道选择续战队"]["enabled"])
+
     def test_missing_hundreds_digit(self):
         ctx = Mock()
         ctx.tasker.stopping = False
@@ -456,7 +690,7 @@ class OrbitTest(unittest.TestCase):
         ctx.run_recognition.side_effect = [
             SimpleNamespace(hit=True, filtered_results=[SimpleNamespace(text="40.综合试炼|")]),
             SimpleNamespace(hit=True, best_result=SimpleNamespace(text="140")),
-            None,
+            None, None, None,
         ]
         ctx.override_pipeline.return_value = True
         self.assertTrue(orbit.OrbitFloor().run(ctx, SimpleNamespace()).success)
@@ -486,8 +720,11 @@ class OrbitTest(unittest.TestCase):
         fill = self.nodes["轨道空队一键上阵"]
         self.assertEqual(fill["recognition"]["param"]["all_of"], ["轨道编队空位提示", "轨道编队操作栏"])
         self.assertEqual(self.nodes["轨道选择第一队"]["anchor"]["轨道检查下一队"], "轨道选择第二队")
-        for name in ("轨道检查单队", "轨道选择第二队"):
-            self.assertEqual(self.nodes[name]["anchor"]["轨道检查下一队"], "轨道编队追击")
+        for name in ("轨道检查单队", "轨道选择第二队", "轨道选择续战队"):
+            self.assertEqual(self.nodes[name]["anchor"]["轨道检查下一队"], "轨道编队追击前复查")
+        self.assertEqual(self.nodes["轨道编队追击前复查"]["next"], ["轨道确认空队", "轨道编队追击"])
+        empty_checks = self.nodes["轨道编队空位提示"]["recognition"]["param"]["any_of"]
+        self.assertEqual(len(empty_checks[1]["recognition"]["param"]["all_of"]), 6)
         for name in ("轨道空队一键上阵", "轨道补队后复查"):
             self.assertNotIn("轨道空队一键上阵", self.nodes[name]["next"])
         self.assertNotIn("战斗开始计时", self.nodes["轨道补队后复查"]["next"])
