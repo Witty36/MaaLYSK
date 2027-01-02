@@ -27,6 +27,13 @@
 			"default_check": false,
 			"option": ["购买培育帮帮券", "购买演奏帮帮券"],
 			"description": "家园周常,目前加上日常一起能干60活跃，<br><span style=\"color:red\">可能会有问题，自行尝试能不能使用</span>"
+		},
+		{
+			"name": "🔭家园观星(beta)",
+			"entry": "进入家园观星",
+			"default_check": false,
+			"option": ["选择观星次数"],
+			"description": "观测还没看过的星星，自动完成寻星、连线、记闪烁和上色小游戏，校准会让他帮忙。每次消耗 1 张观星券或 120 家园体力，观星券优先。<br><span style=\"color:red\">beta 测试中，只看已开放星域里的新星星，全部看完后自动结束</span>"
 		}
 	],
 	"option": {
@@ -409,6 +416,48 @@
 						},
 						"委托_2小时_选择流程": {
 							"post_delay": 1000
+						}
+					}
+				}
+			]
+		},
+		"选择观星次数": {
+			"type": "select",
+			"label": "选择观星次数",
+			"default_case": "1次",
+			"cases": [
+				{
+					"name": "1次",
+					"pipeline_override": {
+						"观星_继续观星": {
+							"enabled": false
+						}
+					}
+				},
+				{
+					"name": "2次",
+					"pipeline_override": {
+						"观星_继续观星": {
+							"enabled": true,
+							"max_hit": 1
+						}
+					}
+				},
+				{
+					"name": "3次",
+					"pipeline_override": {
+						"观星_继续观星": {
+							"enabled": true,
+							"max_hit": 2
+						}
+					}
+				},
+				{
+					"name": "直到体力不足",
+					"pipeline_override": {
+						"观星_继续观星": {
+							"enabled": true,
+							"max_hit": 50
 						}
 					}
 				}
